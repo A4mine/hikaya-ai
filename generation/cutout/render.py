@@ -344,7 +344,7 @@ def render_film(project_dir, title="", progress=None) -> Path:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
     final = project_dir / "final_cutout.mp4"
     subprocess.run([ffmpeg_binary(), "-v", "error", "-y", "-i", str(out_video), "-i", str(wav), "-c:v", "copy", "-c:a", "aac",
-                    "-b:a", "160k", "-shortest", str(final)], check=True)
+                    "-b:a", "160k", "-shortest", "-movflags", "+faststart", str(final)], check=True)
     out_video.unlink(missing_ok=True); wav.unlink(missing_ok=True)
     return final
 

@@ -18,9 +18,18 @@ PORT = os.getenv("API_PORT", "8000")
 API = f"http://127.0.0.1:{PORT}"
 
 
-@st.cache_resource(show_spinner="Ouverture du studio…")
-def start_api():
-    """Once for all the visitors."""
+@st.cache_resource
+def running() -> dict:
+    return {}
+
+
+@st.cache_resource(show_spinner="Ouverture du studio…", max_entries=1)
+def start_api(version):
+    """Once for all the visitors. A new version of the code (git push) starts it again."""
+    old = running().pop("api", None)
+    if old:
+        old.kill()
+        old.wait()
     env = {**os.environ, "ANIMATION": "cutout", "DIRECTOR": "rules", "TTS_BACKEND": "auto", "LLM_PROVIDER": "gemini",
            "RENDER_WORKERS": "2", "PYTHONIOENCODING": "utf-8"}
     try:
@@ -29,6 +38,7 @@ def start_api():
         pass
     api = subprocess.Popen([sys.executable, "-m", "uvicorn", "api.main:app", "--port", PORT, "--log-level", "warning"],
                            cwd=ROOT, env=env)
+    running()["api"] = api
     for _ in range(90):
         try:
             requests.get(API, timeout=2)
@@ -40,8 +50,9 @@ def start_api():
     raise RuntimeError("The API did not start")
 
 
-if start_api().poll() is not None:                         # it stopped: start it again
+version = max(p.stat().st_mtime for folder in (".", "agent", "api", "generation", "generation/cutout") for p in (ROOT / folder).glob("*.py"))
+if start_api(version).poll() is not None:                  # it stopped: start it again
     start_api.clear()
-    start_api()
+    start_api(version)
 os.environ["API_URL"], os.environ["PUBLIC_SITE"] = API, "1"
 runpy.run_path(str(ROOT / "ui" / "app.py"), run_name="__main__")
