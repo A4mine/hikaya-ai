@@ -24,9 +24,9 @@ from google.colab import drive, userdata
 drive.mount('/content/drive')
 DRIVE = '/content/drive/MyDrive/hikaya-ai'
 os.chdir('/content')
-if not os.path.exists('hikaya-ai'):
-    !git clone -q https://github.com/A4mine/hikaya-ai.git
-os.chdir('/content/hikaya-ai')
+if not os.path.exists('hikaya-interface'):
+    !git clone -q https://github.com/A4mine/hikaya-ai.git hikaya-interface
+os.chdir('/content/hikaya-interface')
 !git pull -q
 !pip install -q -r requirements.txt
 if not shutil.which('ollama'):
@@ -54,7 +54,7 @@ code("""
 import requests
 from google.colab import output
 if globals().get('site') and site.poll() is None:
-    site.terminate(); site.wait()
+    site.send_signal(2); site.wait()          # like Ctrl+C: also stops the API and Streamlit
 site = subprocess.Popen([sys.executable, 'start_interface.py', '--colab'], stdout=open('/content/site.log', 'w'), stderr=subprocess.STDOUT)
 for _ in range(90):
     try:
