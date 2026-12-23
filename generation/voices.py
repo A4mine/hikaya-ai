@@ -128,7 +128,9 @@ def _gemini_voices(scenes: list, bible: dict, project_dir: Path, progress=None) 
     voices, recordings = gm.cast(list(by_speaker), bible), {}
     longest = sorted(by_speaker, key=lambda who: -sum(len(l["text"]) for l in by_speaker[who]))
     with ThreadPoolExecutor(len(longest)) as pool:            # every speaker is recorded at the same time
-        jobs = {pool.submit(gm.record, who, [l["text"] for l in by_speaker[who]], voices[who], project_dir): who for who in longest}
+        jobs = {pool.submit(gm.record, who, [l["text"] for l in by_speaker[who]], voices[who], project_dir,
+                            # free limit: 3 requests a minute for each model
+                            i // 3 % len(config.GEMINI_TTS_MODELS)): who for i, who in enumerate(longest)}
         if progress:
             progress(0.05, f"Voices (Gemini): 0/{len(jobs)} ready")
         for done, job in enumerate(as_completed(jobs), 1):

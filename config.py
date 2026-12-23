@@ -75,6 +75,7 @@ BURN_SUBTITLES = os.getenv("BURN_SUBTITLES", "fr")          # "fr", "ar" or "non
 TTS_BACKEND = os.getenv("TTS_BACKEND", "auto").lower()
 GEMINI_TTS_MODELS = [m.strip() for m in os.getenv(               # tried in order; free: 10 requests a day each
     "GEMINI_TTS_MODELS", "gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts").split(",") if m.strip()]
+GEMINI_TTS_WAIT = float(os.getenv("GEMINI_TTS_WAIT", "20"))         # seconds, + 1 s for 15 letters
 HABIBI_MODEL = os.getenv("HABIBI_MODEL", "unified").lower()        # "unified" or "specialized"
 ANIMATION = os.getenv("ANIMATION", "cutout").lower()   # "cutout" (our drawings, animated) or "sd" (SDXL stills)
 ELEVEN_MODEL = os.getenv("ELEVEN_MODEL", "eleven_v4")                # or eleven_v3

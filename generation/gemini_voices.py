@@ -9,6 +9,7 @@ of GEMINI_TTS_MODELS; if none answers, generation/voices.py makes the whole film
 import base64
 import hashlib
 import subprocess
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -62,16 +63,36 @@ def _ask(model: str, voice: str, style: str, texts: list) -> bytes:
     return base64.b64decode(answer.output_audio.data)
 
 
-def record(speaker: str, texts: list, chosen: tuple, folder: Path) -> tuple:
-    """The recording of a speaker and its cuts: (audio, sample rate, cuts, model). Kept on disk: asked only once."""
+def _ask_in_time(model, voice, style, texts) -> bytes:
+    """_ask, but never longer than needed: a request can stay blocked for minutes on Google's side."""
+    limit, box = config.GEMINI_TTS_WAIT + sum(map(len, texts)) / 15, {}
+
+    def work():
+        try:
+            box["data"] = _ask(model, voice, style, texts)
+        except Exception as error:
+            box["error"] = error
+    thread = threading.Thread(target=work, daemon=True)
+    thread.start()
+    thread.join(limit)
+    if "error" in box:
+        raise box["error"]
+    if "data" not in box:
+        raise GeminiError(f"no answer after {limit:.0f} s")
+    return box["data"]
+
+
+def record(speaker: str, texts: list, chosen: tuple, folder: Path, first: int = 0) -> tuple:
+    """The recording of a speaker and its cuts: (audio, sample rate, cuts, model). Kept on disk: asked only once.
+    first = the model tried first (its number in config.GEMINI_TTS_MODELS)."""
     voice, style, _ = chosen
     errors = []
-    for model in config.GEMINI_TTS_MODELS:
+    for model in config.GEMINI_TTS_MODELS[first:] + config.GEMINI_TTS_MODELS[:first]:
         key = hashlib.sha1("|".join([model, voice, style, *texts]).encode()).hexdigest()[:10]
         path = Path(folder) / "voices" / f"gemini_{speaker}_{key}.wav"
         try:
             if not path.exists():
-                data = _ask(model, voice, style, texts)
+                data = _ask_in_time(model, voice, style, texts)
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(data)
             audio = _read(path)
