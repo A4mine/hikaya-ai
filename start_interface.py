@@ -69,6 +69,7 @@ def open_tunnel(port: int):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--public", action="store_true", help="give a public link (Colab)")
+    parser.add_argument("--colab", action="store_true", help="shown inside a Colab notebook")
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
@@ -89,7 +90,7 @@ def main():
         wait_for(f"http://127.0.0.1:{api_port}/", api)
         command = [sys.executable, "-m", "streamlit", "run", "ui/app.py", "--server.port", str(ui_port),
                    "--server.address", "127.0.0.1", "--server.headless", "true", "--browser.gatherUsageStats", "false"]
-        if args.public:                                 # the page is opened from another address than localhost
+        if args.public or args.colab:                   # the page is opened from another address than localhost
             command += ["--server.enableCORS", "false", "--server.enableXsrfProtection", "false"]
         ui = subprocess.Popen(command, cwd=ROOT, env=env)
         processes.append(ui)
@@ -98,7 +99,7 @@ def main():
         if args.public:
             tunnel, link = open_tunnel(ui_port)
             processes.append(tunnel)
-        elif not args.no_browser:
+        elif not (args.no_browser or args.colab):
             webbrowser.open(link)
         print(f"\n=== Interface Hikaya AI : {link}\n=== API (documentation)  : http://localhost:{api_port}/docs"
               "\n=== Laissez cette fenêtre ouverte. Ctrl+C pour arrêter.\n", flush=True)
