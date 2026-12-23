@@ -1,0 +1,68 @@
+/* The hall of a cinema at night; the light comes from the stage (our own decor and characters). */
+@font-face {font-family: "Hikaya"; font-weight: 400; src: local("Graphik Arabic Regular"), local("GraphikArabic-Regular");}
+@font-face {font-family: "Hikaya"; font-weight: 600; src: local("Graphik Arabic Semibold"), local("GraphikArabic-Semibold");}
+@font-face {font-family: "Hikaya"; font-weight: 700 900; src: local("Graphik Arabic Black"), local("GraphikArabic-Black"), local("Graphik Arabic Bold");}
+:root {--saffron: #F2B33D; --brick: #E4572E; --night: #131C3B; --cream: #FFF3DC;}
+.stApp p, .stApp label, .stApp textarea, .stApp button, .stApp h1, .stApp h2, .stApp h3, .stage, .shot, .steps, .said
+  {font-family: "Hikaya", "Trebuchet MS", sans-serif;}
+.stApp {background: radial-gradient(900px 480px at 50% 0, #2B3A78 0, var(--night) 70%);}
+.block-container {max-width: 1080px; padding-top: 2rem;}
+textarea {font-size: 1.12rem !important; line-height: 1.8 !important; unicode-bidi: plaintext; text-align: start;}
+textarea:placeholder-shown {direction: rtl;}
+h3 {letter-spacing: -.01em;}
+.stButton button {transition: transform .18s, box-shadow .18s, border-color .18s;}
+.stButton button:hover {transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.35);}
+.stButton button[kind="primary"] {font-weight: 600; min-height: 3.1rem;}
+.stButton button:focus-visible {outline: 3px solid var(--saffron); outline-offset: 2px;}
+
+/* stage */
+.stage {position: relative; height: 400px; border-radius: 22px; overflow: hidden; background-size: cover; background-position: 50% 78%;
+  box-shadow: 0 0 0 6px #0C1329, 0 0 90px rgba(242,179,61,.28); margin-bottom: 1rem;}
+.stage.small {height: 270px;}
+.stage::after {content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(rgba(19,28,59,.72), rgba(19,28,59,0) 46%);}
+.stage h1 {position: absolute; z-index: 2; top: 20px; left: 32px; margin: 0; padding: 0; font-size: 3.6rem; line-height: 1; font-weight: 900; color: var(--cream);}
+.stage .say {position: absolute; z-index: 2; top: 92px; left: 34px; margin: 0; padding: .3rem .8rem; border-radius: 10px;
+  background: var(--night); font-size: 1.08rem; color: var(--cream);}
+.stage img, .shot img {max-width: none !important;}
+.actor:hover {z-index: 5;}
+.actor {position: absolute; width: max-content; bottom: 16px; transform: translateX(-50%); animation: enter 2.4s linear both;}
+.actor .walk {position: absolute; bottom: 0; left: 50%; animation: cycle .67s steps(8) infinite, vanish 0s 2.4s forwards;}
+.actor .pose {display: block; height: var(--h); opacity: 0; animation: appear 0s 2.4s forwards; transform-origin: 50% 100%;}
+.actor .talk {position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: var(--h); opacity: 0;}
+.actor:hover .talk {opacity: 1;} .actor:hover .pose {animation: none; opacity: 0;}
+.actor .hello {position: absolute; z-index: 3; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%) scale(.6); opacity: 0;
+  background: var(--cream); color: #33261D; padding: .45rem .9rem; border-radius: 14px; white-space: nowrap; font-weight: 600; transition: .18s;}
+.actor:hover .hello {opacity: 1; transform: translateX(-50%) scale(1);}
+@keyframes enter {from {left: var(--from);} to {left: var(--to);}}
+@keyframes cycle {to {background-position-x: var(--sheet);}}
+@keyframes vanish {to {opacity: 0;}}
+@keyframes appear {to {opacity: 1;}}
+
+/* the film is being made: Hdidan walks along the street */
+.road {position: absolute; bottom: 14px; animation: goto 1.5s linear both;}
+.road div {animation: cycle .67s steps(8) infinite;}
+@keyframes goto {from {left: var(--a);} to {left: var(--b);}}
+.percent {position: absolute; z-index: 2; top: 18px; right: 30px; font-size: 3.2rem; font-weight: 900; color: var(--cream);}
+.steps {display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: .4rem 0 1rem;}
+.steps div {padding: .75rem .9rem; border-radius: 12px; background: #1E2A55; color: #AEB8DC; font-size: .98rem;}
+.steps .done {color: var(--night); background: var(--saffron); font-weight: 600;}
+.steps .now {color: #fff; background: var(--brick); font-weight: 600; animation: breathe 1.5s ease-in-out infinite;}
+@keyframes breathe {50% {opacity: .72;}}
+
+/* storyboard */
+.shot {position: relative; aspect-ratio: 16/9; border-radius: 12px; background-size: cover; background-position: 50% 100%; overflow: hidden;
+  display: flex; justify-content: center; align-items: flex-end; gap: 6%; padding-bottom: 5%;}
+.shot b {position: absolute; top: 8px; left: 10px; background: var(--night); color: var(--saffron); border-radius: 8px; padding: .1rem .6rem;}
+.shot i {position: absolute; top: 8px; right: 10px; background: var(--cream); color: #33261D; border-radius: 8px; padding: .1rem .6rem; font-style: normal; font-size: .85rem;}
+.shot img {height: 62%;} .shot img.child {height: 46%;}
+.said {direction: rtl; text-align: right; font-size: .98rem; line-height: 1.6; min-height: 4.8em; display: -webkit-box; -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical; overflow: hidden; margin: .5rem 0;}
+
+@media (max-width: 760px) {.stage {height: 330px;} .stage h1 {font-size: 2.5rem;} .stage .say {top: 70px; font-size: 1rem; right: 20px;}
+  .actor {transform: translateX(-50%) scale(.72); transform-origin: 50% 100%;} .stage {margin-top: 1.6rem;} .steps {grid-template-columns: 1fr 1fr;}}
+@media (prefers-reduced-motion: reduce) {.actor, .actor *, .road, .road div, .steps .now {animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;}}
+
+/* chosen chips */
+button[aria-checked="true"], button[data-selected="true"] {background: var(--brick) !important; border-color: var(--brick) !important; color: #fff !important;}
+button[aria-checked="true"] *, button[data-selected="true"] * {color: #fff !important;}

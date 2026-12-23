@@ -1,0 +1,12 @@
+# Colab : le film avec Atlas-Chat
+
+1. Dans Drive, dossier `MyDrive/hikaya-ai` : mettre `hikaya-ai-final.zip` et `Hikaya_Colab_Final.ipynb`.
+2. Double-clic sur le notebook, puis Exécution → Modifier le type d'exécution → **T4 GPU**.
+3. Cliquer ▶ sur chaque cellule, dans l'ordre. À la cellule 2, accepter l'accès à Drive.
+4. À la fin, `Hikaya_film.mp4` et `director_report.json` sont dans `MyDrive/hikaya-ai`.
+5. Sur le PC : interface → « Importer un film de Colab » → choisir ces deux fichiers.
+6. **Pas de GPU** (`nvidia-smi` échoue) : refaire l'étape 2. Quota épuisé : attendre, ou utiliser le mode règles sur le PC.
+7. **FileNotFoundError hikaya-ai-final.zip** : le zip n'est pas dans `MyDrive/hikaya-ai`, ou son nom a changé.
+8. **Connection refused 11434** : relancer la cellule 4, puis la 5.
+9. **Voice generation failed** : relancer la cellule 8, les voix déjà faites sont gardées.
+10. **Session déconnectée** : relancer depuis la cellule 2, le modèle reste sur Drive.

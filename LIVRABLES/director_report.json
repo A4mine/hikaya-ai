@@ -1,0 +1,687 @@
+{
+  "title": "حديدان والخبز المسحور",
+  "model": "atlas-chat-9b",
+  "rules_only_reason": "",
+  "summary": {
+    "scenes": 18,
+    "model_first_try": 18,
+    "model_corrected": 0,
+    "rules": 0
+  },
+  "scenes": [
+    {
+      "scene": 1,
+      "text": "فالمدينة القديمة ديال فاس كان عايش واحد الولد مطور سميتو حديدان. حديدان كان ساكن مع مو، لالة زينب، فواحد الدويرة صغيرة حدا السويقة.",
+      "cast": [
+        "hdidan",
+        "lalla_zineb"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "house",
+            "poses": {
+              "hdidan": "idle",
+              "lalla_zineb": "idle"
+            },
+            "emotion": "neutral"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "house",
+        "poses": {
+          "hdidan": "idle",
+          "lalla_zineb": "idle"
+        },
+        "emotion": "neutral"
+      },
+      "source": "model",
+      "final": {
+        "decor": "house",
+        "poses": {
+          "hdidan": "idle",
+          "lalla_zineb": "idle"
+        },
+        "emotion": "neutral"
+      }
+    },
+    {
+      "scene": 2,
+      "text": "كل صباح، لالة زينب كانت كطيب خبز مدور ومحمر. ومن بعد، لالة زينب كانت كتبيع خبزها فالسويقة، فواحد القفة كبيرة.",
+      "cast": [
+        "lalla_zineb"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "souk",
+            "poses": {
+              "lalla_zineb": "talk"
+            },
+            "emotion": "happy"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "souk",
+        "poses": {
+          "lalla_zineb": "idle"
+        },
+        "emotion": "neutral"
+      },
+      "source": "model",
+      "final": {
+        "decor": "souk",
+        "poses": {
+          "lalla_zineb": "talk"
+        },
+        "emotion": "happy"
+      }
+    },
+    {
+      "scene": 3,
+      "text": "فالسويقة، كان حتى واحد التاجر لاباس عليه سميتو السي بوشعيب. السي بوشعيب كانت عندو كرش كبيرة، شلاغم طوال، وبزطام عامر بالفلوس.",
+      "cast": [
+        "si_bouchaib"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "souk",
+            "poses": {
+              "si_bouchaib": "idle"
+            },
+            "emotion": "happy"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "souk",
+        "poses": {
+          "si_bouchaib": "idle"
+        },
+        "emotion": "neutral"
+      },
+      "source": "model",
+      "final": {
+        "decor": "souk",
+        "poses": {
+          "si_bouchaib": "idle"
+        },
+        "emotion": "happy"
+      }
+    },
+    {
+      "scene": 4,
+      "text": "كل نهار، السي بوشعيب كان كياخد ثلاثة ديال الخبزات من القفة ديال لالة زينب. السي بوشعيب كان كيقول : \"غدا نخلصك !\" ولكن السي بوشعيب عمره ما كان كيخلص.",
+      "cast": [
+        "lalla_zineb",
+        "si_bouchaib"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "souk",
+            "poses": {
+              "lalla_zineb": "idle",
+              "si_bouchaib": "talk"
+            },
+            "emotion": "neutral"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "souk",
+        "poses": {
+          "lalla_zineb": "idle",
+          "si_bouchaib": "idle"
+        },
+        "emotion": "neutral"
+      },
+      "source": "model",
+      "final": {
+        "decor": "souk",
+        "poses": {
+          "lalla_zineb": "idle",
+          "si_bouchaib": "talk"
+        },
+        "emotion": "neutral"
+      }
+    },
+    {
+      "scene": 5,
+      "text": "واحد العشية، فالدار، لالة زينب كانت كتبكي. لالة زينب قالت : \"السي بوشعيب كيسالنا بزاف ديال الفلوس، وما بقاش عندنا الطحين.\"",
+      "cast": [
+        "lalla_zineb"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "house",
+            "poses": {
+              "lalla_zineb": "sit"
+            },
+            "emotion": "sad"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "house",
+        "poses": {
+          "lalla_zineb": "sit"
+        },
+        "emotion": "sad"
+      },
+      "source": "model",
+      "final": {
+        "decor": "house",
+        "poses": {
+          "lalla_zineb": "sit"
+        },
+        "emotion": "sad"
+      }
+    },
+    {
+      "scene": 6,
+      "text": "حديدان شدّ يد مو. حديدان قال : \"ما تبكيش آ مّي. غدا، السي بوشعيب غادي يخلص، وغادي يخلص مزيان.\"",
+      "cast": [
+        "hdidan",
+        "lalla_zineb"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "house",
+            "poses": {
+              "hdidan": "talk",
+              "lalla_zineb": "sit"
+            },
+            "emotion": "sad"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "house",
+        "poses": {
+          "hdidan": "idle",
+          "lalla_zineb": "idle"
+        },
+        "emotion": "neutral"
+      },
+      "source": "model",
+      "final": {
+        "decor": "house",
+        "poses": {
+          "hdidan": "talk",
+          "lalla_zineb": "sit"
+        },
+        "emotion": "sad"
+      }
+    },
+    {
+      "scene": 7,
+      "text": "الصباح ديال الغد ليه، حديدان مشى للسويقة مع خبزة محمرة وواحد الريال كيلمع. بالسر، حديدان خبّى الريال وسط الخبزة.",
+      "cast": [
+        "hdidan"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "souk",
+            "poses": {
+              "hdidan": "talk"
+            },
+            "emotion": "happy"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "souk",
+        "poses": {
+          "hdidan": "pick_up"
+        },
+        "emotion": "neutral"
+      },
+      "source": "model",
+      "final": {
+        "decor": "souk",
+        "poses": {
+          "hdidan": "talk"
+        },
+        "emotion": "happy"
+      }
+    },
+    {
+      "scene": 8,
+      "text": "قدام الحانوت ديال السي بوشعيب، حديدان غوّت : \"الخبز المسحور ! الخبز ديال مّي مخبّي فيه الذهب !\"",
+      "cast": [
+        "hdidan",
+        "si_bouchaib"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "souk",
+            "poses": {
+              "hdidan": "point",
+              "si_bouchaib": "idle"
+            },
+            "emotion": "angry"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "souk",
+        "poses": {
+          "hdidan": "point",
+          "si_bouchaib": "idle"
+        },
+        "emotion": "neutral"
+      },
+      "source": "model",
+      "final": {
+        "decor": "souk",
+        "poses": {
+          "hdidan": "point",
+          "si_bouchaib": "idle"
+        },
+        "emotion": "angry"
+      }
+    },
+    {
+      "scene": 9,
+      "text": "السي بوشعيب خرج من حانوتو. السي بوشعيب قال : \"الذهب وسط الخبز ؟ ورّيني هاد الشي، آ الصغير !\"",
+      "cast": [
+        "hdidan",
+        "si_bouchaib"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "souk",
+            "poses": {
+              "hdidan": "talk",
+              "si_bouchaib": "idle"
+            },
+            "emotion": "happy"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "souk",
+        "poses": {
+          "hdidan": "idle",
+          "si_bouchaib": "idle"
+        },
+        "emotion": "neutral"
+      },
+      "source": "model",
+      "final": {
+        "decor": "souk",
+        "poses": {
+          "hdidan": "talk",
+          "si_bouchaib": "idle"
+        },
+        "emotion": "happy"
+      }
+    },
+    {
+      "scene": 10,
+      "text": "حديدان قسم الخبزة قدام الناس كاملين. الريال اللي كيلمع طاح فالأرض. الناس ديال السويقة غوّتو بالدهشة.",
+      "cast": [
+        "hdidan",
+        "si_bouchaib"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "souk",
+            "poses": {
+              "hdidan": "point",
+              "si_bouchaib": "surprise"
+            },
+            "emotion": "surprised"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "souk",
+        "poses": {
+          "hdidan": "point",
+          "si_bouchaib": "idle"
+        },
+        "emotion": "surprised"
+      },
+      "source": "model",
+      "final": {
+        "decor": "souk",
+        "poses": {
+          "hdidan": "point",
+          "si_bouchaib": "surprise"
+        },
+        "emotion": "surprised"
+      }
+    },
+    {
+      "scene": 11,
+      "text": "عينين السي بوشعيب بداو كيلمعو. السي بوشعيب قال : \"بغيت القفة ديال الخبز كاملة ! بشحال ؟\"",
+      "cast": [
+        "hdidan",
+        "si_bouchaib"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "souk",
+            "poses": {
+              "hdidan": "idle",
+              "si_bouchaib": "talk"
+            },
+            "emotion": "happy"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "souk",
+        "poses": {
+          "hdidan": "idle",
+          "si_bouchaib": "idle"
+        },
+        "emotion": "surprised"
+      },
+      "source": "model",
+      "final": {
+        "decor": "souk",
+        "poses": {
+          "hdidan": "idle",
+          "si_bouchaib": "talk"
+        },
+        "emotion": "happy"
+      }
+    },
+    {
+      "scene": 12,
+      "text": "حديدان جاوب : \"مية درهم للقفة. وتخلص حتى الخبز كامل اللي كتسالك مّي.\"",
+      "cast": [
+        "hdidan",
+        "si_bouchaib"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "souk",
+            "poses": {
+              "hdidan": "talk",
+              "si_bouchaib": "idle"
+            },
+            "emotion": "neutral"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "souk",
+        "poses": {
+          "hdidan": "idle",
+          "si_bouchaib": "idle"
+        },
+        "emotion": "neutral"
+      },
+      "source": "model",
+      "final": {
+        "decor": "souk",
+        "poses": {
+          "hdidan": "talk",
+          "si_bouchaib": "idle"
+        },
+        "emotion": "neutral"
+      }
+    },
+    {
+      "scene": 13,
+      "text": "السي بوشعيب حل بزطامو وعطى الفلوس كاملين للالة زينب. ومن بعد السي بوشعيب دخل دغيا لحانوتو هاز القفة.",
+      "cast": [
+        "lalla_zineb",
+        "si_bouchaib"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "souk",
+            "poses": {
+              "lalla_zineb": "point",
+              "si_bouchaib": "idle"
+            },
+            "emotion": "surprised"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "souk",
+        "poses": {
+          "lalla_zineb": "idle",
+          "si_bouchaib": "idle"
+        },
+        "emotion": "neutral"
+      },
+      "source": "model",
+      "final": {
+        "decor": "souk",
+        "poses": {
+          "lalla_zineb": "point",
+          "si_bouchaib": "idle"
+        },
+        "emotion": "surprised"
+      }
+    },
+    {
+      "scene": 14,
+      "text": "فحانوتو، السي بوشعيب قسم الخبزة اللولة : ما كاينش الذهب. السي بوشعيب قسم الخبزة الثانية : ما كاينش الذهب. السي بوشعيب قسم الخبزات كاملين : غير الفتات !",
+      "cast": [
+        "si_bouchaib"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "shop",
+            "poses": {
+              "si_bouchaib": "idle"
+            },
+            "emotion": "angry"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "shop",
+        "poses": {
+          "si_bouchaib": "pick_up"
+        },
+        "emotion": "neutral"
+      },
+      "source": "model",
+      "final": {
+        "decor": "shop",
+        "poses": {
+          "si_bouchaib": "idle"
+        },
+        "emotion": "angry"
+      }
+    },
+    {
+      "scene": 15,
+      "text": "السي بوشعيب خرج من حانوتو، وجهو حمر بالفقصة. السي بوشعيب غوّت : \"حديدان ! خبزك المسحور غير كذوب !\"",
+      "cast": [
+        "si_bouchaib"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "souk",
+            "poses": {
+              "si_bouchaib": "point"
+            },
+            "emotion": "angry"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "souk",
+        "poses": {
+          "si_bouchaib": "point"
+        },
+        "emotion": "angry"
+      },
+      "source": "model",
+      "final": {
+        "decor": "souk",
+        "poses": {
+          "si_bouchaib": "point"
+        },
+        "emotion": "angry"
+      }
+    },
+    {
+      "scene": 16,
+      "text": "حديدان تبسّم. حديدان قال : \"الكنز الحقيقي، هو الخبز ديال مّي. واليوم، راك خلصتيه أخيرا !\"",
+      "cast": [
+        "hdidan"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "souk",
+            "poses": {
+              "hdidan": "talk"
+            },
+            "emotion": "happy"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "souk",
+        "poses": {
+          "hdidan": "talk"
+        },
+        "emotion": "happy"
+      },
+      "source": "model",
+      "final": {
+        "decor": "souk",
+        "poses": {
+          "hdidan": "talk"
+        },
+        "emotion": "happy"
+      }
+    },
+    {
+      "scene": 17,
+      "text": "السويقة كاملة ترتقات بالضحك. السي بوشعيب حشم. الغد ليه، السي بوشعيب خلّص خبزو وسلّم على لالة زينب باحترام.",
+      "cast": [
+        "lalla_zineb",
+        "si_bouchaib"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "souk",
+            "poses": {
+              "lalla_zineb": "idle",
+              "si_bouchaib": "talk"
+            },
+            "emotion": "happy"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "souk",
+        "poses": {
+          "lalla_zineb": "talk",
+          "si_bouchaib": "idle"
+        },
+        "emotion": "sad"
+      },
+      "source": "model",
+      "final": {
+        "decor": "souk",
+        "poses": {
+          "lalla_zineb": "idle",
+          "si_bouchaib": "talk"
+        },
+        "emotion": "happy"
+      }
+    },
+    {
+      "scene": 18,
+      "text": "من داك النهار، كيقولو ففاس : اللي ما كيخلصش الدراوش كيرجع يخلص كتر.",
+      "cast": [
+        "lalla_zineb",
+        "si_bouchaib"
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "answer": {
+            "decor": "souk",
+            "poses": {
+              "lalla_zineb": "idle",
+              "si_bouchaib": "talk"
+            },
+            "emotion": "neutral"
+          },
+          "problems": []
+        }
+      ],
+      "rules": {
+        "decor": "souk",
+        "poses": {
+          "lalla_zineb": "idle",
+          "si_bouchaib": "idle"
+        },
+        "emotion": "neutral"
+      },
+      "source": "model",
+      "final": {
+        "decor": "souk",
+        "poses": {
+          "lalla_zineb": "idle",
+          "si_bouchaib": "talk"
+        },
+        "emotion": "neutral"
+      }
+    }
+  ]
+}

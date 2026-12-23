@@ -1,0 +1,16 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+streamlit>=1.50
+requests>=2.31
+python-dotenv>=1.0
+pydantic>=2.6
+google-genai>=2.25
+groq>=0.9
+edge-tts>=6.1
+moviepy>=2.1,<3
+pillow>=10.0
+numpy>=1.26
+opencv-python-headless
+imageio-ffmpeg
+arabic-reshaper
+python-bidi
