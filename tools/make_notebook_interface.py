@@ -47,6 +47,8 @@ if not globals().get('ollama') or ollama.poll() is not None:
     time.sleep(8)
 if 'atlas-chat-9b' not in subprocess.run(['ollama', 'list'], capture_output=True, text=True).stdout:
     !python -c "from agent.llm import install_model; install_model()"
+print('Atlas-Chat كيدخل للـGPU (أول مرة كتاخد 3 دقايق تقريبا)...')
+!python -c "from agent.llm import ask_text; ask_text('Answer in one word.', 'Hello')"
 print('واجد. دابا شعّل الخانة 2.')
 """)
 code("""
