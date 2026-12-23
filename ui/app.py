@@ -27,7 +27,10 @@ SOURCES = {"model": "Atlas-Chat", "model_corrected": "Atlas-Chat, corrigé", "ru
 
 st.set_page_config(page_title="Hikaya AI", page_icon="🎬", layout="wide")
 st.markdown(f"<style>{Path(__file__).with_name('style.css').read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
+if PUBLIC:
+    st.markdown("<style>.block-container {padding-top: 4.6rem !important;}</style>", unsafe_allow_html=True)
 HELLO = {"hdidan": "أنا حديدان، شنو الحكاية ؟", "lalla_zineb": "مرحبا بيك !", "si_bouchaib": "بشحال هاد الفيلم ؟"}
+SIZES = {"Environ 20 secondes": 3, "Environ 1 minute": 6, "Environ 3 minutes": 16}      # -> number of scenes
 IDEAS = {"Le tarbouche perdu": "حديدان ضاع ليه الطربوش فالسوق، والسي بوشعيب بغا يبيعو ليه.",
          "La poule bavarde": "السي بوشعيب شرا دجاجة كتهضر، ولكن كتقول غير الحقيقة.",
          "Le marchand trop malin": "السي بوشعيب غش لالة زينب فالميزان، وحديدان لقا ليه حيلة.",
@@ -330,7 +333,7 @@ if mode == "Une idée":
                         placeholder="حديدان ضاع ليه الطربوش فالسوق...")
     st.pills("Pas d'idée ? Essayez", list(IDEAS), key="chip", on_change=take_idea)
     actors = st.pills("Qui joue ?", [p["name"] for p in people], selection_mode="multi", default=[p["name"] for p in people])
-    size = st.pills("Durée du film", ["Environ 1 minute", "Environ 3 minutes"], default="Environ 1 minute")
+    size = st.pills("Durée du film", list(SIZES), default="Environ 20 secondes")
     left, right = st.columns(2)
     direct = left.button("Créer le film", type="primary", key="from_idea", width="stretch")
     write = right.button("Lire le conte avant", width="stretch", help="L'agent écrit le conte, vous le corrigez, puis vous créez le film.")
@@ -342,7 +345,7 @@ if mode == "Une idée":
         else:
             with st.spinner("L'agent écrit le conte en darija…"):
                 written = call("POST", "/write", timeout=300, json={
-                    "idea": f"{idea}\nCharacters to use: {', '.join(actors)}.", "scenes": 16 if size and "3" in size else 6})["tale"]
+                    "idea": f"{idea}\nCharacters to use: {', '.join(actors)}.", "scenes": SIZES.get(size, 3)})["tale"]
             if direct:
                 start_film(written, {})
             st.session_state.written = written

@@ -19,8 +19,8 @@ The person gives an idea, in any language. Follow it. Write {n} short scenes: a 
 Use only these characters, with their ids, always called by the same name:
 {cast}
 Places: the souk, the house of Lalla Zineb, the shop of Si Bouchaib.
-In each scene: "narration" = 1 or 2 short sentences (25 words at most) that name the characters present (no "he", no quote inside);
-"lines" = 0, 1 or 2 short spoken lines (15 words at most each).
+In each scene: "narration" = {narration} words at most) that name the characters present (no "he", no quote inside);
+"lines" = {lines} words at most each).
 Answer in JSON only:
 {"title": "3 to 6 words in Darija", "scenes": [{"narration": "...", "lines": [{"speaker": "hdidan", "say": "..."}]}]}"""
 
@@ -28,7 +28,9 @@ Answer in JSON only:
 def _system(n: int, designs: dict) -> str:
     cast = "\n".join(f'- {k}: {v["name_ar"]} ({v["gender"]}, {v.get("age", "adult")}). {v.get("personality", "")}'
                      for k, v in designs.items())
-    return SYSTEM.replace("{n}", str(n)).replace("{cast}", cast)
+    narration, lines = ("1 very short sentence (9", "0 or 1 spoken line (7") if n <= 3 else ("1 or 2 short sentences (25", "0, 1 or 2 short spoken lines (15")
+    return (SYSTEM.replace("{n}", str(n)).replace("{cast}", cast).replace("{narration}", narration).replace("{lines}", lines)
+            + ("\nVERY SHORT film: 45 words at most for the whole tale, and never more than ONE line per scene." if n <= 3 else ""))
 
 
 def problems_of(story: dict, n: int, designs: dict) -> list:
@@ -37,7 +39,7 @@ def problems_of(story: dict, n: int, designs: dict) -> list:
     title, scenes = str(story.get("title", "")).strip(), story.get("scenes")
     if not 3 <= len(title) <= 60:
         found.append("the title is missing or too long")
-    if not isinstance(scenes, list) or not max(3, n - 2) <= len(scenes) <= n + 2:
+    if not isinstance(scenes, list) or not max(3, n - 2) <= len(scenes) <= (3 if n <= 3 else n + 2):
         return found + [f"write {n} scenes"]
     everything = title
     for i, scene in enumerate(scenes, 1):
@@ -45,7 +47,7 @@ def problems_of(story: dict, n: int, designs: dict) -> list:
         if not narration:
             found.append(f"scene {i}: narration is missing")
             continue
-        if len(narration.split()) > 35:
+        if len(narration.split()) > (15 if n <= 3 else 35):
             found.append(f"scene {i}: narration too long")
         everything += " " + narration
         for line in scene.get("lines") or []:
@@ -53,10 +55,12 @@ def problems_of(story: dict, n: int, designs: dict) -> list:
                 found.append(f"scene {i}: speaker must be one of {', '.join(designs)} and say something")
             else:
                 everything += " " + str(line["say"])
-    if arabic_ratio(everything) < 0.95:
+    if n <= 3 and len(everything.split()) > 62:
+        found.append("too long: 45 words at most for the whole tale, one line per scene")
+    if arabic_ratio(everything) < 0.95 or re.search("[A-Za-z]", everything):
         found.append("use Arabic letters only")
     score = darija_score(everything)
-    if score["fusha"] > score["darija"] or score["darija"] < 3:
+    if score["fusha"] > score["darija"] or score["darija"] < (1 if n <= 3 else 3):
         found.append("this is classical Arabic: write in Moroccan Darija")
     return found
 

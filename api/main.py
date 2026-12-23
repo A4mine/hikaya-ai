@@ -100,7 +100,7 @@ def write_from_idea(body: IdeaIn):
     if not 5 <= len(body.idea.strip()) <= 1000:
         raise HTTPException(400, "Écrivez votre idée en une ou deux phrases.")
     try:
-        return {"tale": write_tale(body.idea, _designs(), max(4, min(body.scenes, 18)))}
+        return {"tale": write_tale(body.idea, _designs(), max(3, min(body.scenes, 18)))}
     except Exception as error:
         print(f"[api] /write: {error}")
         raise HTTPException(503, "Le conte n'a pas pu être écrit. Réessayez dans une minute, ou écrivez le conte vous-même.")

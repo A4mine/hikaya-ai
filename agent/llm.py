@@ -150,11 +150,13 @@ def ask_gemini_models(system: str, user: str) -> str:
     """JSON answer of the first Gemini model that still has free requests (used by agent/tale_writer.py)."""
     from google import genai
     from google.genai import types
-    client, last = genai.Client(api_key=config.GEMINI_API_KEY.strip()), None
+    client, last = genai.Client(api_key=config.GEMINI_API_KEY.strip(), http_options=types.HttpOptions(timeout=25_000)), None
     for model in config.GEMINI_WRITER_MODELS:
+        # a short tale needs little thinking: the answer comes much sooner
+        think = types.ThinkingConfig(thinking_level="low") if model.startswith("gemini-3") else types.ThinkingConfig(thinking_budget=0)
         try:
             answer = client.models.generate_content(model=model, contents=user, config=types.GenerateContentConfig(
-                system_instruction=system, temperature=0.9, response_mime_type="application/json"))
+                system_instruction=system, temperature=0.9, response_mime_type="application/json", thinking_config=think))
             return answer.text
         except Exception as error:
             last = error

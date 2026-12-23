@@ -32,7 +32,7 @@ REVIEW_TRIES = int(os.getenv("REVIEW_TRIES", "3"))           # write -> review -
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 GEMINI_WRITER_MODELS = [m.strip() for m in os.getenv(            # an idea -> a tale (agent/tale_writer.py), tried in order
-    "GEMINI_WRITER_MODELS", "gemini-3.8-flash,gemini-3.5-flash,gemini-2.5-flash").split(",") if m.strip()]
+    "GEMINI_WRITER_MODELS", "gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.8-flash").split(",") if m.strip()]
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
 
