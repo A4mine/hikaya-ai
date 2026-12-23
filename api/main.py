@@ -155,7 +155,10 @@ def import_report(project_id: str, report: dict):
 def get_project(project_id: str):
     """Characters, scenes and the list of finished steps."""
     _check_project(project_id)
-    return pipeline.status(project_id)
+    voices = config.OUTPUTS / project_id / "voices.json"
+    lines = [line for scene in load_json(voices) for line in scene["lines"]] if voices.exists() else []
+    engine = ("gemini" if all((line.get("voice") or [""])[0] == "gemini" for line in lines) else "edge") if lines else None
+    return {**pipeline.status(project_id), "voice_engine": engine}
 
 
 @app.post("/projects/{project_id}/{step}")

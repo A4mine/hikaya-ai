@@ -4,6 +4,8 @@ Hikaya AI transforme un conte écrit en darija en dessin animé, avec les mêmes
 
 ![Image du film](docs/img/film_souk.jpg)
 
+**Essayer en ligne : [hikaya-ai.streamlit.app](https://hikaya-ai.streamlit.app)**. Rien à installer. Le site peut mettre un moment à se réveiller.
+
 Projet du Master Multimedia Engineering, Université Ibn Tofaïl. Auteur : **Amine Drissi Meliani**.
 
 ## Lancer l'interface sur PC (Windows)

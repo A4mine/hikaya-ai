@@ -31,7 +31,7 @@ def start_api(version):
         old.kill()
         old.wait()
     env = {**os.environ, "ANIMATION": "cutout", "DIRECTOR": "rules", "TTS_BACKEND": "auto", "LLM_PROVIDER": "gemini",
-           "RENDER_WORKERS": "2", "PYTHONIOENCODING": "utf-8"}
+           "RENDER_WORKERS": "2", "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"}
     try:
         env.update({k: str(v) for k, v in st.secrets.items() if isinstance(v, (str, int, float))})
     except FileNotFoundError:                              # no secrets: edge-tts voices, no tale from an idea
