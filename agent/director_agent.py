@@ -22,7 +22,12 @@ from generation.cutout import director
 
 DECORS = {"souk": "outside, the market street, in front of the shop",
           "house": "inside or at the family's small home",
-          "shop": "inside the merchant's shop"}
+          "shop": "inside the merchant's shop",
+          "forest": "in the forest, by the trees or the river",
+          "village": "countryside: village, road, mountain, well, field",
+          "palace": "in the palace, in front of the sultan",
+          "desert": "in the desert, sand, tent, oasis",
+          "sea": "at the seaside, beach, boats"}
 POSES = {"idle": "stands calmly", "talk": "speaks with open hands", "point": "points a finger, shouts or accuses",
          "surprise": "amazed or shocked", "sit": "sits, tired or crying", "pick_up": "bends to take, open or drop something"}
 EMOTIONS = ["neutral", "happy", "sad", "angry", "surprised"]
@@ -58,7 +63,7 @@ def check_choice(answer, cast: list, text: str) -> list:
     if decor not in DECORS:
         problems.append(f'"decor" is {decor!r}: it must be one of {", ".join(DECORS)}.')
     else:
-        written = director.decor_for(text, None)              # a place written in the tale is a fact
+        written = director.decor_for(text, None, sure_only=True)              # a place written in the tale is a fact
         if written and decor != written:
             problems.append(f'"decor" is {decor!r}, but the text says the scene is in: {written}.')
     poses = answer.get("poses")

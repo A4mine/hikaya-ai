@@ -10,6 +10,7 @@ The model is still used for what only it can do: describing the picture in Engli
 """
 import re
 
+from agent.darija_words import COMMON, FEMALE, ROLES
 from agent.reviewer import arabic_ratio
 
 QUOTE = re.compile(r'"([^"]+)"|«([^»]+)»|“([^”]+)”')
@@ -96,7 +97,8 @@ def other_characters(tale: str, designs: dict) -> list:
 
     def keep(words, last=False):
         words = [w for w in words if w not in NOT_NAMES]
-        name = " ".join(words[-2:] if last else words[:2])
+        role = next((r for r in ROLES if last_position(" ".join(words), r) >= 0), None)
+        name = role or " ".join(words[-2:] if last else words[:2])
         if name and not characters_in(name, {"characters": ours}) and name not in found:
             found.append(name)
 
@@ -108,7 +110,27 @@ def other_characters(tale: str, designs: dict) -> list:
                 break
             if w in ("سميتو", "سميتها", "اسمو", "اسمها") and words[i + 1:]:
                 keep(words[i + 1:])
+    # known roles of folk tales, even if they never speak; "the man", "the girl" only when we know nobody else
+    count = lambda name: len(re.findall(rf"(?<!\w)[وفبلك]?{name}(?!\w)", tale))      # noqa: E731
+    known = characters_in(tale, {"characters": ours})
+    for role in list(ROLES) + ([] if known or found else list(COMMON)):
+        if count(role) >= 2 and role not in found and not any(role in f for f in found):
+            found.append(role)
     return found
+
+
+def suggest_roles(names: list, designs: dict, busy: list) -> dict:
+    """Which of our drawings can play each unknown character: same gender, then same age. One role each."""
+    free, roles = [k for k in designs if k not in busy], {}
+    for name in names:
+        words = name.split()
+        gender, age = {**ROLES, **COMMON}.get(name) or (
+            "female" if words[0] in FEMALE or words[-1] in FEMALE or words[-1].endswith("ة") else "male", "adult")
+        same = [k for k in free if designs[k]["gender"] == gender]
+        if same:
+            roles[name] = max(same, key=lambda k: designs[k].get("age", "adult") == age)
+            free.remove(roles[name])
+    return roles
 
 
 def known_bible(tale: str, designs: dict, casting: dict = None) -> dict:

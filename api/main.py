@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 import config
 import pipeline
-from agent.darija_source import characters_in, is_darija, known_bible, other_characters
+from agent.darija_source import characters_in, is_darija, known_bible, other_characters, suggest_roles
 from agent.segmenter import segment
 from agent.tale_writer import write_tale
 from api import jobs
@@ -47,22 +47,23 @@ def _check(body: TaleIn) -> dict:
     """Everything the interface shows before the film is started. problems = [] means ready."""
     tale, designs, problems = body.tale.strip(), _designs(), []
     if len(tale) < 50:
-        problems.append("Le conte est trop court : il faut au moins 50 caractères.")
+        problems.append("الحكاية قصيرة جداً: 50 حرفاً على الأقل.")
     if len(tale) > config.MAX_TALE_CHARS:
-        problems.append(f"Le conte est trop long : {config.MAX_TALE_CHARS} caractères au maximum.")
+        problems.append(f"الحكاية طويلة جداً: {config.MAX_TALE_CHARS} حرف على الأكثر.")
     if any(actor not in designs for actor in body.casting.values()):
-        problems.append("Un rôle est donné à un personnage qui n'existe pas.")
+        problems.append("أعطيت دوراً لشخصية غير موجودة.")
     if config.ANIMATION != "cutout":
-        return {"problems": problems, "characters": len(tale), "scenes": config.TARGET_SCENES, "known": [], "others": []}
+        return {"problems": problems, "characters": len(tale), "scenes": config.TARGET_SCENES, "known": [], "others": [], "suggested": {}}
     if tale and not is_darija(tale):
-        problems.append("Le conte doit être écrit en darija, en lettres arabes.")
+        problems.append("يجب أن تكون الحكاية بالدارجة المغربية وبالحروف العربية.")
     playing = [c["id"] for c in known_bible(tale, designs, body.casting)["characters"]]
     if tale and not playing:
-        problems.append("Aucun personnage dessiné ne joue dans ce conte. Donnez au moins un rôle à l'un des trois.")
+        problems.append("لا توجد أي شخصية مرسومة في هذه الحكاية. أعط دوراً واحداً على الأقل لإحدى شخصياتنا.")
+    known = characters_in(tale, {"characters": [{"id": k, **v} for k, v in designs.items()]})
+    others = other_characters(tale, designs)
     return {"problems": problems, "characters": len(tale),
             "scenes": len(segment(tale, config.TARGET_SCENES, by_paragraph=True)["chunks"]) if tale else 0,
-            "known": characters_in(tale, {"characters": [{"id": k, **v} for k, v in designs.items()]}),
-            "others": other_characters(tale, designs)}
+            "known": known, "others": others, "suggested": suggest_roles(others, designs, known)}
 
 
 def _require_valid(body: TaleIn):
@@ -98,12 +99,13 @@ def check_tale(body: TaleIn):
 def write_from_idea(body: IdeaIn):
     """A short idea -> a tale in Darija with our characters, ready for /check and /generate."""
     if not 5 <= len(body.idea.strip()) <= 1000:
-        raise HTTPException(400, "Écrivez votre idée en une ou deux phrases.")
+        raise HTTPException(400, "اكتب فكرتك في جملة أو جملتين.")
     try:
-        return {"tale": write_tale(body.idea, _designs(), max(3, min(body.scenes, 18)))}
+        tale, casting = write_tale(body.idea, _designs(), max(3, min(body.scenes, 18)))
+        return {"tale": tale, "casting": casting}
     except Exception as error:
         print(f"[api] /write: {error}")
-        raise HTTPException(503, "Le conte n'a pas pu être écrit. Réessayez dans une minute, ou écrivez le conte vous-même.")
+        raise HTTPException(503, "لم نتمكن من كتابة الحكاية. حاول بعد دقيقة، أو اكتبها بنفسك.")
 
 
 @app.post("/projects")
@@ -128,8 +130,8 @@ async def import_film(request: Request):
     """Add a film made elsewhere (Google Colab). Body = the MP4 file. Then send its report to /import/{id}/report."""
     data = await request.body()
     if data[4:8] != b"ftyp":
-        raise HTTPException(400, "Le film doit être un fichier MP4.")
-    project_id = pipeline.new_project("Film importé de Colab")
+        raise HTTPException(400, "يجب أن يكون الفيلم ملف MP4.")
+    project_id = pipeline.new_project("فيلم من Colab")
     (config.OUTPUTS / project_id / "final_cutout.mp4").write_bytes(data)
     return {"project_id": project_id}
 
@@ -139,12 +141,12 @@ def import_report(project_id: str, report: dict):
     """The director_report.json of an imported film: the decisions of Atlas-Chat."""
     _check_project(project_id)
     try:
-        lines = [report.get("title") or "Film importé de Colab"] + [s["text"] for s in report["scenes"]]
+        lines = [report.get("title") or "فيلم من Colab"] + [s["text"] for s in report["scenes"]]
         valid = all({"scene", "source", "final", "attempts"} <= set(s) for s in report["scenes"]) and "summary" in report
     except (KeyError, TypeError):
         valid = False
     if not valid:
-        raise HTTPException(400, "Ce fichier n'est pas un director_report.json.")
+        raise HTTPException(400, "هذا الملف ليس director_report.json.")
     folder = config.OUTPUTS / project_id
     save_json(report, folder / "director_report.json")
     (folder / "tale.txt").write_text("\n\n".join(lines), encoding="utf-8")

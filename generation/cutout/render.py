@@ -177,12 +177,13 @@ class Painter:
         for cid, age in job["chars"].items():
             idle_h = Image.open(config.ROOT / "assets" / "characters" / cid / "moves" / "idle.png").height
             self.sprites[cid] = Sprites(cid, TARGET_H["child" if age in ("child", "young") else "adult"] / idle_h)
-        self.decors = {d: Image.open(DECORS / f"{d}.png").convert("RGBA") for d in ("souk", "house", "shop")}
+        self.decors = {p.stem: Image.open(p).convert("RGBA") for p in DECORS.glob("*.png")}
         self.black = Image.new("RGBA", (W, H), (0, 0, 0, 255))
 
     def title(self, f):
         if not hasattr(self, "card"):
-            card = self.decors["souk"].filter(ImageFilter.GaussianBlur(6))
+            first = self.job["timeline"][0]["decor"] if self.job["timeline"] else "souk"
+            card = self.decors.get(first, self.decors["souk"]).filter(ImageFilter.GaussianBlur(6))
             self.card = Image.blend(card, Image.new("RGBA", (W, H), (20, 12, 6, 255)), 0.45)
             if self.job["title"]:
                 t = self.subs.image(self.job["title"], 64)

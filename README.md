@@ -8,6 +8,13 @@ Hikaya AI transforme un conte écrit en darija en dessin animé, avec les mêmes
 
 Projet du Master Multimedia Engineering, Université Ibn Tofaïl. Auteur : **Amine Drissi Meliani**.
 
+## Beaucoup de contes, pas un seul
+
+- L'interface est en arabe et en français (un bouton change la langue). Les contes sont toujours en darija, en lettres arabes.
+- À partir d'une idée, l'agent écrit un nouveau conte et donne les rôles (sultan, pêcheur, ghoula, Jha...) à nos personnages.
+- Huit décors, dessinés par notre code (`tools/make_decors.py`) : souk, maison, boutique, forêt, village, palais, désert, mer.
+- `agent/darija_words.py` : notre petit dictionnaire darija, pour trouver le lieu, la pose et l'émotion dans n'importe quel conte.
+
 ## Lancer l'interface sur PC (Windows)
 
 1. Installer [Python 3.12](https://www.python.org/downloads/) en cochant « Add Python to PATH ».

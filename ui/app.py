@@ -9,32 +9,60 @@ import io
 import json
 import os
 import re
+import sys
 from pathlib import Path
 
 import requests
 import streamlit as st
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).parent))
+from texts import FRENCH                                   # noqa: E402
+
 API = os.getenv("API_URL", "http://127.0.0.1:8000").replace("//localhost", "//127.0.0.1")     # "localhost" costs 2 s per call on Windows
 PUBLIC = os.getenv("PUBLIC_SITE") == "1"          # the public site: each visitor sees only their own films
 SAMPLE = Path(__file__).resolve().parents[1] / "stories" / "hdidan_khobz.txt"
-NOBODY = "Personne (seulement raconté)"
-DECORS = {"souk": "souk", "house": "maison", "shop": "boutique"}
-POSES = {"idle": "calme", "talk": "parle", "point": "montre du doigt", "surprise": "surprise", "sit": "assis",
-         "pick_up": "se penche"}
-EMOTIONS = {"neutral": "neutre", "happy": "joie", "sad": "tristesse", "angry": "colère", "surprised": "surprise"}
-SOURCES = {"model": "Atlas-Chat", "model_corrected": "Atlas-Chat, corrigé", "rules": "Règles"}
+NOBODY = "حتى واحد (غير الراوي كيحكي عليه)"
+DECORS = {"souk": "السوق", "house": "الدار", "shop": "الحانوت", "forest": "الغابة", "village": "الدوار", "palace": "القصر",
+          "desert": "الصحرا", "sea": "البحر"}
+POSES = {"idle": "واقف", "talk": "كيهضر", "point": "كيشير بصبعو", "surprise": "متفاجئ", "sit": "جالس",
+         "pick_up": "محني"}
+EMOTIONS = {"neutral": "عادي", "happy": "فرح", "sad": "حزن", "angry": "غضب", "surprised": "مفاجأة"}
+SOURCES = {"model": "Atlas-Chat", "model_corrected": "Atlas-Chat بعد التصحيح", "rules": "القواعد"}
 
 st.set_page_config(page_title="Hikaya AI", page_icon="🎬", layout="wide")
+LANG = st.session_state.setdefault("lang", st.query_params.get("lang", "ar"))      # "ar" or "fr", kept in the address
+
+
+def t(text, n="", m=""):
+    """The text in the chosen language. {n} and {m} are filled in (a number inside a message of the API too)."""
+    number = re.search(r"\d{3,}", text)
+    if LANG == "fr":
+        text = FRENCH.get(text) or FRENCH.get(re.sub(r"\d{3,}", "{n}", text), text)
+    return text.replace("{n}", str(n or (number[0] if number else ""))).replace("{m}", str(m))
+
+
+def shown(person):
+    return person["name"] if LANG == "fr" else person["name_ar"]
+
+
 st.markdown(f"<style>{Path(__file__).with_name('style.css').read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
 if PUBLIC:
     st.markdown("<style>.block-container {padding-top: 4.6rem !important;}</style>", unsafe_allow_html=True)
+if LANG == "ar":
+    st.markdown("""<style>.block-container, [data-testid="stSidebarContent"], [data-baseweb="popover"] {direction: rtl; text-align: right;}
+.block-container :is([data-testid="stHeading"], [data-testid="stCaptionContainer"]) * {text-align: right; direction: rtl;}
+.block-container [data-testid="stHeading"], .block-container [data-testid="stCaptionContainer"] {width: 100%; text-align: right;}
+.stage h1 {left: auto; right: 32px;} .stage .say {left: auto; right: 34px; direction: rtl;}</style>""", unsafe_allow_html=True)
 HELLO = {"hdidan": "أنا حديدان، شنو الحكاية ؟", "lalla_zineb": "مرحبا بيك !", "si_bouchaib": "بشحال هاد الفيلم ؟"}
-SIZES = {"Environ 30 secondes": 3, "Environ 1 minute": 6, "Environ 3 minutes": 16}      # -> number of scenes
-IDEAS = {"Le tarbouche perdu": "حديدان ضاع ليه الطربوش فالسوق، والسي بوشعيب بغا يبيعو ليه.",
-         "La poule bavarde": "السي بوشعيب شرا دجاجة كتهضر، ولكن كتقول غير الحقيقة.",
-         "Le marchand trop malin": "السي بوشعيب غش لالة زينب فالميزان، وحديدان لقا ليه حيلة.",
-         "La soupe de pierre": "Hdidan promet à tout le souk une soupe faite avec une simple pierre."}
+SIZES = {"حوالي 30 ثانية": 3, "حوالي دقيقة": 6, "حوالي 3 دقائق": 16}      # -> number of scenes
+IDEAS = {"الطربوش الضايع": "حديدان ضاع ليه الطربوش فالسوق، والسي بوشعيب بغا يبيعو ليه.",
+         "الدجاجة الهضّارة": "السي بوشعيب شرا دجاجة كتهضر، ولكن كتقول غير الحقيقة.",
+         "التاجر الغشّاش": "السي بوشعيب غش لالة زينب فالميزان، وحديدان لقا ليه حيلة.",
+         "السلطان المقلق": "سلطان ديما مقلق، وواحد الراعي صغير بغا يضحكو.",
+         "الصياد والخاتم": "واحد الصياد لقا خاتم غريب فالبحر.",
+         "غولة الغابة": "الغولة ساكنة فالغابة، وواحد الولد ذكي ضحك عليها.",
+         "شربة الحجر": "حديدان واعد الناس ديال السوق بواحد الشربة مصاوبة غير بحجرة."}
 
 
 # ------------------------------------------------------------------ talking to the API
@@ -44,14 +72,14 @@ def call(method, path, timeout=60, **kwargs):
     try:
         r = requests.request(method, f"{API}{path}", timeout=timeout, **kwargs)
     except requests.RequestException:
-        st.error("Le site ne répond pas. Rechargez la page." if PUBLIC else "Le programme ne répond pas. Fermez la fenêtre noire et relancez l'interface.")
+        st.error(t("الموقع لا يجيب. أعد تحميل الصفحة.") if PUBLIC else t("البرنامج لا يجيب. أغلق النافذة السوداء ثم أعد تشغيل الواجهة."))
         st.stop()
     if not r.ok:
         try:
             detail = r.json().get("detail")
         except ValueError:
             detail = None
-        st.error(detail if isinstance(detail, str) else "Une erreur est survenue. Réessayez.")
+        st.error(t(detail) if isinstance(detail, str) else t("وقع خطأ. حاول مرة أخرى."))
         st.stop()
     return r.json()
 
@@ -104,9 +132,9 @@ def opening(people):
             f'<div class="actor" style="--h:{h}px;--from:{start};--to:{place}"><span class="hello">{HELLO.get(p["id"], p["name_ar"])}</span>'
             f'<div class="walk" style="width:{wide}px;height:{h}px;margin-left:-{wide // 2}px;--sheet:-{wide * 8}px;'
             f'background:url({sheet}) 0 0 / {wide * 8}px {h}px no-repeat;{"transform:scaleX(-1);" if start == "112%" else ""}"></div>'
-            f'<img class="pose" src="{picture(p["image"], h)}" alt="{p["name"]}">'
+            f'<img class="pose" src="{picture(p["image"], h)}" alt="{p["name_ar"]}">'
             f'<img class="talk" src="{picture("/drawings/" + p["id"] + "/moves/talk.png", h)}" alt=""></div>')
-    stage(f'<h1>Hikaya AI</h1><p class="say">Donnez une idée. Nos personnages la jouent en darija.</p>{actors}')
+    stage(f'<h1>Hikaya AI</h1><p class="say">{(t("أعطنا فكرة، وشخصياتنا تمثّلها بالدارجة."))}</p>{actors}')
 
 
 @st.cache_data(show_spinner=False, max_entries=2)
@@ -116,8 +144,8 @@ def film_bytes(project_id, version):                       # version: a new rend
 
 def simple_error(message: str) -> str:
     if "Voice" in message or "speech" in message.lower() or "connect" in message.lower():
-        return "Les voix n'ont pas pu être créées. Vérifiez la connexion Internet, puis réessayez."
-    return "Le film n'a pas pu être créé. Réessayez, ou essayez avec le conte d'exemple."
+        return t("لم نتمكن من تسجيل الأصوات. تحقق من الإنترنت ثم حاول مرة أخرى.")
+    return t("لم نتمكن من إنشاء الفيلم. حاول مرة أخرى، أو جرّب الحكاية النموذجية.")
 
 
 # ------------------------------------------------------------------ parts of the page
@@ -133,7 +161,7 @@ def phase(job, steps) -> int:
     return 0
 
 
-PHASES = ["Mise en scène", "Voix en darija", "Animation", "Rendu final"]
+PHASES = [t("الإخراج"), t("الأصوات بالدارجة"), t("التحريك"), t("الفيلم النهائي")]
 
 
 @st.fragment(run_every=1.5)
@@ -142,10 +170,10 @@ def follow_job(job_id, steps):
     try:
         r = requests.get(f"{API}/jobs/{job_id}", timeout=30)
     except requests.RequestException:
-        st.error("Le programme ne répond plus. Relancez l'interface.")
+        st.error(t("البرنامج توقف عن الإجابة. أعد تشغيل الواجهة."))
         return
     if r.status_code == 404:                               # the API was restarted: the job is lost
-        st.warning("Cette création a été interrompue. Cliquez sur « Créer un autre film » pour recommencer.")
+        st.warning(t("توقف إنشاء هذا الفيلم. اضغط على « فيلم جديد » للبدء من جديد."))
         return
     job = r.json()
     if job["status"] == "done":
@@ -153,11 +181,11 @@ def follow_job(job_id, steps):
         st.rerun()                                         # the whole page: it now shows the film
     if job["status"] == "error":
         st.error(simple_error(job["error"]))
-        with st.expander("Détail technique"):
+        with st.expander(t("التفاصيل التقنية")):
             st.code(job["error"])
         return
     if job["status"] == "queued":
-        st.info(f"Un autre film est en cours. Films avant le vôtre : {job['ahead']}. Le vôtre démarrera tout seul.")
+        st.info(t("هناك فيلم آخر قيد الإنشاء. عدد الأفلام قبلك: {n}. فيلمك سيبدأ وحده.", job["ahead"]))
         return
     now, share = phase(job, steps), min(job["progress"], 1.0)
     before = st.session_state.get("walked", {}).get(job_id, 0)
@@ -167,19 +195,19 @@ def follow_job(job_id, steps):
           f'<div class="road" style="--a:calc({before:.3f} * (100% - {wide}px));--b:calc({share:.3f} * (100% - {wide}px))">'
           f'<div style="width:{wide}px;height:170px;--sheet:-{wide * 8}px;background:url({sheet}) 0 0 / {wide * 8}px 170px no-repeat"></div></div>',
           small=True)
-    st.markdown('<div class="steps">' + "".join(f'<div class="{"done" if i < now else "now" if i == now else ""}">{n}</div>'
+    st.markdown('<div class="steps">' + "".join(f'<div class="{"done" if i < now else "now" if i == now else ""}">{t(n)}</div>'
                                                 for i, n in enumerate(PHASES)) + "</div>", unsafe_allow_html=True)
     place = re.search(r"(scene|line) (\d+)/(\d+)", job["message"])
     ready = re.search(r"\(Gemini\): (\d+)/(\d+)", job["message"])
     if place:
-        st.caption(f"{'Scène' if place[1] == 'scene' else 'Réplique'} {place[2]} sur {place[3]}")
+        st.caption(t("المشهد {n} من {m}" if place[1] == "scene" else "الجملة {n} من {m}", place[2], place[3]))
     elif ready:
-        st.caption(f"Gemini enregistre toutes les voix en même temps : {ready[1]} sur {ready[2]}")
+        st.caption(t("‏Gemini يسجل جميع الأصوات في نفس الوقت: {n} من {m}", ready[1], ready[2]))
 
 
 def storyboard(report, starts):
     """The choices of the director agent, scene by scene. A click plays the film from that scene."""
-    st.subheader("Le film, scène par scène")
+    st.subheader(t("الفيلم مشهداً بمشهد"))
     child = {p["id"] for p in our_characters() if p["age"] == "child"}
     for row in range(0, len(report["scenes"]), 3):
         for column, e in zip(st.columns(3), report["scenes"][row:row + 3]):
@@ -188,10 +216,10 @@ def storyboard(report, starts):
                              for k, v in final["poses"].items() if v in POSES)
             with column:
                 st.markdown(f'<div class="shot" style="background-image:url({picture("/decors/" + final["decor"] + ".png", 260)})">'
-                            f'<b>{e["scene"]}</b><i>{EMOTIONS.get(final["emotion"], final["emotion"])}</i>{actors}</div>'
+                            f'<b>{e["scene"]}</b><i>{t(EMOTIONS.get(final["emotion"], final["emotion"]))}</i>{actors}</div>'
                             f'<div class="said">{html.escape(e["text"])}</div>', unsafe_allow_html=True)
                 start = starts.get(str(e["scene"]))
-                if start is not None and st.button("Voir cette scène", key=f"scene_{e['scene']}", width="stretch"):
+                if start is not None and st.button(t("شاهد هذا المشهد"), key=f"scene_{e['scene']}", width="stretch"):
                     st.session_state.start = start
                     st.rerun()
 
@@ -200,77 +228,87 @@ def show_decisions(report):
     s = report["summary"]
     if report["model"]:
         a, b, c = st.columns(3)
-        a.metric("Acceptées du premier coup", s["model_first_try"])
-        b.metric("Corrigées après contrôle", s["model_corrected"])
-        c.metric("Règles de secours", s["rules"])
-        st.caption(f"Modèle : {report['model']}. Notre code contrôle chaque réponse.")
+        a.metric(t("مقبولة من أول مرة"), s["model_first_try"])
+        b.metric(t("مصححة بعد المراقبة"), s["model_corrected"])
+        c.metric(t("بالقواعد الاحتياطية"), s["rules"])
+        st.caption(t("النموذج: {n}. الكود ديالنا يراقب كل جواب.", report["model"]))
     else:
-        st.caption("Ce film a été mis en scène par nos règles, sans modèle de langue.")
+        st.caption(t("هذا الفيلم أخرجته قواعدنا، بدون نموذج لغوي."))
     rows = []
     for e in report["scenes"]:
         final = e["final"]
-        rows.append({"Scène": e["scene"], "Décor": DECORS.get(final["decor"], final["decor"]),
-                     "Poses": ", ".join(f"{names_of(k)} : {POSES.get(v, v)}" for k, v in final["poses"].items()),
-                     "Émotion": EMOTIONS.get(final["emotion"], final["emotion"]), "Décidé par": SOURCES.get(e["source"], e["source"]),
-                     "Corrigé par notre code": " ".join(p for a in e["attempts"] for p in a["problems"]) or "Rien",
-                     "Texte": e["text"]})
+        rows.append({t("المشهد"): e["scene"], t("الديكور"): t(DECORS.get(final["decor"], final["decor"])),
+                     t("الوضعيات"): t("، ").join(f"{names_of(k)} : {t(POSES.get(v, v))}" for k, v in final["poses"].items()),
+                     t("الإحساس"): t(EMOTIONS.get(final["emotion"], final["emotion"])), t("القرار من"): t(SOURCES.get(e["source"], e["source"])),
+                     t("تصحيح الكود"): " ".join(p for a in e["attempts"] for p in a["problems"]) or t("لا شيء"),
+                     t("النص"): e["text"]})
     st.dataframe(rows, hide_index=True, width="stretch")
 
 
 def names_of(character_id):
-    return next((p["name"] for p in our_characters() if p["id"] == character_id), character_id)
+    return next((shown(p) for p in our_characters() if p["id"] == character_id), character_id)
 
 
 def show_project(project_id):
     info = call("GET", f"/projects/{project_id}")
     if info.get("video"):
-        st.subheader((info.get("scenes") or {}).get("title_darija") or (info.get("director") or {}).get("title") or "Le film")
+        st.subheader((info.get("scenes") or {}).get("title_darija") or (info.get("director") or {}).get("title") or t("الفيلم"))
         data = film_bytes(project_id, info["video_version"])
         start = st.session_state.pop("start", None)
         st.video(data, start_time=start or 1, autoplay=start is not None)      # 1: after the fade from black
-        st.download_button("Télécharger le film", data, file_name=f"hikaya_{project_id}.mp4", mime="video/mp4",
+        st.download_button(t("تحميل الفيلم"), data, file_name=f"hikaya_{project_id}.mp4", mime="video/mp4",
                            type="primary")
     if info.get("voice_engine"):
-        st.caption("Voix : Gemini." if info["voice_engine"] == "gemini" else "Voix de secours (edge-tts) : Gemini n'était pas disponible.")
+        st.caption(t("الأصوات: Gemini") if info["voice_engine"] == "gemini" else t("أصوات احتياطية (edge-tts): لم يكن Gemini متاحاً."))
     if info.get("director"):
         storyboard(info["director"], info.get("scene_starts") or {})
-        with st.expander("Les décisions de l'agent réalisateur, en détail"):
+        with st.expander(t("قرارات الوكيل المخرج بالتفصيل")):
             show_decisions(info["director"])
 
 
 def ask_roles(check, people) -> dict:
     """The tale has characters without a drawing: who plays them?"""
-    ids = {p["name"]: p["id"] for p in people}
-    others = list(check["others"])
-    with st.expander("Un personnage manque ?"):
-        extra = st.text_input("Écrivez son nom comme dans le conte").strip()
+    ids = {shown(p): p["id"] for p in people}
+    written = [n for n in st.session_state.get("casting", {}) if n in st.session_state.tale]          # chosen by the writer
+    others = written + [n for n in check["others"] if not any(n in w or w in n for w in written)]
+    with st.expander(t("هل تنقص شخصية؟")):
+        extra = st.text_input("اكتب اسمها كما هو في الحكاية").strip()
     if extra and extra not in others:
         others.append(extra)
     if not others:
         return {}
-    st.warning(f"Personnages sans dessin : {'، '.join(others)}. Choisissez qui joue chaque rôle.")
-    free = [p for p in people if p["id"] not in check["known"]]
+    st.warning(t("شخصيات بدون رسم: {n}. اختر من يلعب كل دور.", "، ".join(others)))
+    suggested = {**check["suggested"], **st.session_state.get("casting", {})}      # the writer's own casting wins
     roles = {}
     for name in others:
-        gender = "female" if name.split()[-1].endswith(("ة", "ات")) else "male"
-        guess = next((p for p in free if p["gender"] == gender), None)
-        options = [NOBODY] + list(ids)
-        choice = st.selectbox(f"Qui joue « {name} » ?", options, index=options.index(guess["name"]) if guess else 0,
+        guess = next((p for p in people if p["id"] == suggested.get(name)), None)
+        options = [t(NOBODY)] + list(ids)
+        choice = st.selectbox(t("من يلعب دور « {n} »؟", name), options, index=options.index(shown(guess)) if guess else 0,
                               key=f"role_{name}")
-        if choice != NOBODY:
+        if choice != t(NOBODY):
             roles[name] = ids[choice]
-            if guess and guess["name"] == choice:
-                free.remove(guess)
             if ids[choice] in check["known"]:
-                st.caption(f"{choice} joue déjà son propre rôle : les deux personnages auront le même dessin.")
+                st.caption(t("{n} يلعب دوره الأصلي أيضاً: سيكون للشخصيتين نفس الرسم.", choice))
     return roles
 
 
 # ------------------------------------------------------------------ the page
 
+
+
+def change_language():
+    st.session_state.lang = "fr" if st.session_state.lang == "ar" else "ar"
+    st.query_params["lang"] = st.session_state.lang
+    for key in [k for k in st.session_state if k in ("actors", "size") or str(k).startswith("role_")]:
+        del st.session_state[key]
+
+
+if LANG == "fr":
+    st.query_params["lang"] = "fr"
+st.button("Français" if LANG == "ar" else "العربية", key="language", icon=":material/language:", on_click=change_language)
 params = st.query_params                                   # kept in the address: a page refresh loses nothing
 with st.sidebar:
-    st.header("Vos films" if PUBLIC else "Films déjà créés")
+    st.header(t("أفلامك") if PUBLIC else t("الأفلام السابقة"))
     mine = st.session_state.setdefault("mine", [])
     films = [p for p in call("GET", "/projects") if p["video"] and (not PUBLIC or p["project_id"] in mine)]
     for p in films:
@@ -279,18 +317,18 @@ with st.sidebar:
             params["project"] = p["project_id"]
             st.rerun()
     if not films:
-        st.caption("Aucun film pour le moment.")
+        st.caption(t("لا يوجد أي فيلم الآن."))
     if PUBLIC:
-        st.caption("Téléchargez votre film : le site ne le garde pas pour toujours.")
+        st.caption(t("حمّل فيلمك: الموقع لا يحتفظ به للأبد."))
     else:
-        with st.expander("Importer un film de Colab"):
-            film = st.file_uploader("Le film (Hikaya_film.mp4)", type="mp4")
-            report = st.file_uploader("Les décisions (director_report.json)", type="json")
-            if st.button("Importer", disabled=not (film and report)):
+        with st.expander(t("استيراد فيلم من Colab")):
+            film = st.file_uploader(t("الفيلم (Hikaya_film.mp4)"), type="mp4")
+            report = st.file_uploader(t("القرارات (director_report.json)"), type="json")
+            if st.button(t("استيراد"), disabled=not (film and report)):
                 try:
                     decisions = json.loads(report.getvalue().decode("utf-8"))
                 except ValueError:
-                    st.error("Ce fichier n'est pas un director_report.json.")
+                    st.error(t("هذا الملف ليس director_report.json."))
                     st.stop()
                 new = call("POST", "/import", data=film.getvalue())["project_id"]
                 call("POST", f"/import/{new}/report", json=decisions)
@@ -304,7 +342,7 @@ elif params.get("project"):
     show_project(params["project"])
 
 if params.get("project"):
-    if st.button("Créer un autre film"):
+    if st.button(t("فيلم جديد")):
         params.clear()
         st.rerun()
     st.stop()
@@ -322,63 +360,62 @@ def start_film(tale, roles):
 
 
 if "written" in st.session_state:                          # the agent has just written a tale: show it
-    st.session_state.tale, st.session_state.mode = st.session_state.pop("written"), "Un conte complet"
+    st.session_state.tale, st.session_state.mode = st.session_state.pop("written"), "حكاية كاملة"
     st.session_state.just_written = True
-mode = st.segmented_control("Point de départ", ["Une idée", "Un conte complet"], default=None if "mode" in st.session_state else "Une idée",
-                            key="mode", label_visibility="collapsed") or "Une idée"
+mode = st.segmented_control(t("البداية"), ["فكرة", "حكاية كاملة"], format_func=t, default=None if "mode" in st.session_state else "فكرة",
+                            key="mode", label_visibility="collapsed") or "فكرة"
 
-if mode == "Une idée":
+if mode == "فكرة":
     def take_idea():
         if st.session_state.chip:
             st.session_state.idea = IDEAS[st.session_state.chip]
-    idea = st.text_area("Racontez l'histoire en une ou deux phrases, en darija ou en français", height=120, key="idea",
+    idea = st.text_area(t("احكِ الفكرة في جملة أو جملتين"), height=120, key="idea",
                         placeholder="حديدان ضاع ليه الطربوش فالسوق...")
-    st.pills("Pas d'idée ? Essayez", list(IDEAS), key="chip", on_change=take_idea)
-    actors = st.pills("Qui joue ?", [p["name"] for p in people], selection_mode="multi", default=[p["name"] for p in people])
-    size = st.pills("Durée du film", list(SIZES), default="Environ 30 secondes")
+    st.pills(t("ليست لديك فكرة؟ جرّب"), list(IDEAS), key="chip", format_func=t, on_change=take_idea)
+    actors = st.pills(t("الممثلون (يمكنهم لعب دور آخر: سلطان، صياد، غولة…)"), [shown(p) for p in people], selection_mode="multi", default=[shown(p) for p in people])
+    size = st.pills(t("مدة الفيلم"), list(SIZES), default="حوالي 30 ثانية", format_func=t)
     left, right = st.columns(2)
-    direct = left.button("Créer le film", type="primary", key="from_idea", width="stretch")
-    write = right.button("Lire le conte avant", width="stretch", help="L'agent écrit le conte, vous le corrigez, puis vous créez le film.")
+    direct = left.button(t("إنشاء الفيلم"), type="primary", key="from_idea", width="stretch")
+    write = right.button(t("قراءة الحكاية أولاً"), width="stretch", help=t("الوكيل يكتب الحكاية، تصححها أنت، ثم تنشئ الفيلم."))
     if direct or write:
         if len(idea.strip()) < 5:
-            st.error("Écrivez d'abord votre idée.")
+            st.error(t("اكتب فكرتك أولاً."))
         elif not actors:
-            st.error("Choisissez au moins un personnage.")
+            st.error(t("اختر شخصية واحدة على الأقل."))
         else:
-            with st.spinner("L'agent écrit le conte en darija…"):
+            with st.spinner(t("الوكيل يكتب الحكاية بالدارجة…")):
                 written = call("POST", "/write", timeout=300, json={
-                    "idea": f"{idea}\nCharacters to use: {', '.join(actors)}.", "scenes": SIZES.get(size, 3)})["tale"]
+                    "idea": f"{idea}\nActors you can use: {', '.join(actors)}.", "scenes": SIZES.get(size, 3)})
             if direct:
-                start_film(written, {})
-            st.session_state.written = written
+                start_film(written["tale"], written["casting"])
+            st.session_state.written, st.session_state.casting = written["tale"], written["casting"]
             st.rerun()
     st.stop()
 
 if st.session_state.pop("just_written", False):
-    st.success("Le conte est écrit. Corrigez-le si besoin, puis créez le film.")
+    st.success(t("الحكاية جاهزة. صححها إن أردت، ثم أنشئ الفيلم."))
 else:
-    st.caption("Collez votre conte. Il sera gardé mot pour mot.")
-if st.button("Exemple"):
+    st.caption(t("الصق حكايتك بالدارجة. لن نغيّر فيها أي كلمة."))
+if st.button(t("مثال")):
     st.session_state.tale = SAMPLE.read_text(encoding="utf-8")
-tale = st.text_area("Conte en darija, en lettres arabes", height=300, key="tale",
-                    help="La première ligne peut être le titre. Une ligne vide sépare deux scènes. "
-                         "Mettez les paroles entre guillemets, après le nom de celui qui parle.")
-st.button("Vérifier le conte")                             # any click sends the text: the check is just below
+tale = st.text_area(t("الحكاية بالدارجة المغربية"), height=300, key="tale",
+                    help=(t("السطر الأول يمكن أن يكون العنوان. سطر فارغ يفصل بين مشهدين. ضع الكلام بين علامتي تنصيص، بعد اسم المتكلم.")))
+st.button(t("مراقبة الحكاية"))                             # any click sends the text: the check is just below
 
 if tale.strip():
     check = call("POST", "/check", json={"tale": tale})
-    st.subheader("Vérification")
+    st.subheader(t("المراقبة"))
     a, b, c = st.columns(3)
-    a.metric("Longueur (caractères)", check["characters"])
-    b.metric("Scènes", check["scenes"])
-    c.metric("Personnages reconnus", len(check["known"]))
+    a.metric(t("عدد الحروف"), check["characters"])
+    b.metric(t("المشاهد"), check["scenes"])
+    c.metric(t("الشخصيات المعروفة"), len(check["known"]))
     if check["known"]:
-        st.write("Reconnus : " + ", ".join(names_of(k) for k in check["known"]) + ".")
+        st.write(t("تعرّفنا على: ") + t("، ").join(names_of(k) for k in check["known"]) + ".")
     roles = ask_roles(check, people)
     problems = call("POST", "/check", json={"tale": tale, "casting": roles})["problems"]
     for p in problems:
-        st.error(p)
+        st.error(t(p))
     if not problems:
-        st.success("Le conte est prêt.")
-    if st.button("Créer le film avec ce conte", type="primary", disabled=bool(problems)):
+        st.success(t("الحكاية جاهزة."))
+    if st.button(t("إنشاء الفيلم بهذه الحكاية"), type="primary", disabled=bool(problems)):
         start_film(tale, roles)

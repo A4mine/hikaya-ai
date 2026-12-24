@@ -4,7 +4,7 @@ how to film it. The decor, the poses and the emotion can come from the director 
 (agent/director_agent.py, a language model); the rules below are its backup, and they always decide
 who is on screen, who walks in and the timing:
 
-  where   : the decor, from place words (فالدار -> house, فحانوتو -> shop, السويقة -> souk),
+  where   : the decor, from place words (فالدار -> house, للغابة -> forest, السويقة -> souk; agent/darija_words.py),
             otherwise the scene stays where the previous one was
   who     : the characters on screen (named outside the quotes, the speakers, "his mother")
   enters  : a character named with مشى / جا / خرج walks in at the start of the scene
@@ -15,19 +15,15 @@ who is on screen, who walks in and the timing:
 Output: a timeline (saved as cutout_plan.json) that render.py turns into the film.
 """
 import re
+from pathlib import Path
 
+from agent import darija_words as words
 from agent.darija_source import last_position
 
-PLACE_WORDS = [
-    ("shop", ["فحانوت", "في الحانوت", "داخل الحانوت"]),
-    ("house", ["فالدار", "في الدار", "الدويرة", "فالدويرة"]),
-    ("souk", ["السويقة", "للسويقة", "السوق", "للسوق", "قدام الحانوت", "خرج من حانوت"]),
-]
 MOTHER_WORDS = ["مو", "مّو", "مّي", "مي", "ماما"]
-ENTER_VERBS = ["مشى", "جا", "خرج", "وصل"]
-EXIT_VERBS = ["دخل"]
 QUOTE = re.compile(r'"[^"]*"|«[^»]*»')
 
+DECORS_DIR = Path(__file__).resolve().parents[2] / "assets" / "decors"
 GAP = 0.35            # silence between two lines
 LEAD = 0.5            # before the first line of a scene
 TAIL = 0.6            # after the last line
@@ -38,38 +34,27 @@ def _words(text):
     return re.findall(r"[\u0600-\u06FF\u0640]+", text)
 
 
-def decor_for(text: str, previous: str) -> str:
-    outside = QUOTE.sub(" ", text)
-    for decor, words in PLACE_WORDS:
-        if any(w in outside for w in words):
-            return decor
-    return previous
+def _leaves_at_the_end(text: str) -> bool:
+    """"... then he went into his shop" as the last of several sentences: we stay here and watch him leave."""
+    sentences = [x for x in re.split(r"[.!؟?]", QUOTE.sub(" ", text)) if x.strip()]
+    return (len(sentences) > 1 and bool(words.find(sentences[-1], words.GO_IN))
+            and not any(words.place_of(x)[0] for x in sentences[:-1]))
+
+
+def decor_for(text: str, previous: str, sure_only: bool = False) -> str:
+    if _leaves_at_the_end(text):
+        return previous
+    place, sure = words.place_of(QUOTE.sub(" . ", text))
+    return place if place and (sure or not sure_only) else previous
 
 
 def pose_for(text: str, default="idle") -> str:
-    if "غوّت" in text or "غوت" in text or "كيعيط" in text:
-        return "point"
-    if "كتبكي" in text or "كيبكي" in text:
-        return "sit"
-    if "قسم" in text or "طاح" in text or "خبّى" in text:
-        return "pick_up"
-    if "تبسّم" in text or "تبسم" in text or "ضحك" in text:
-        return "talk"
-    if "دهشة" in text or "بالدهشة" in text:
-        return "surprise"
-    return default
+    return words.best(text, words.POSES, default)
 
 
 def emotion_for(text: str) -> str:
-    if any(w in text for w in ("كتبكي", "كيبكي", "حشم")):
-        return "sad"
-    if any(w in text for w in ("فقصة", "كذوب", "معصب")):
-        return "angry"
-    if any(w in text for w in ("تبسّم", "تبسم", "ضحك")):
-        return "happy"
-    if any(w in text for w in ("دهشة", "كيلمعو")):
-        return "surprised"
-    return "neutral"
+    """The narrator's words first, then what the characters say."""
+    return words.best(QUOTE.sub(" ", text), words.EMOTIONS, None) or words.best(text, words.EMOTIONS, "neutral")
 
 
 def cast_for(scene: dict, bible: dict, decor: str, previous_decor: str, prev_cast: list) -> list:
@@ -117,14 +102,15 @@ def plan(scenes: list, voices: list, bible: dict, durations: dict, choices: dict
             decor = new_decor
         emotion = chosen["emotion"] if chosen else emotion_for(text)
 
-        # who walks in / out (the character named last before the verb, outside the quotes)
-        enters, exits = [], []
+        # who walks in / out (the subject of the sentence, outside the quotes)
+        enters, exits, leaving = [], [], _leaves_at_the_end(text)
         for sentence in re.split(r"[.!؟?]", outside):
-            for verbs, bucket in ((ENTER_VERBS, enters), (EXIT_VERBS, exits)):
-                if any(v in _words(sentence) for v in verbs):
-                    named = [c for c in cast if any(last_position(sentence, a) >= 0 for a in _names(bible, c))]
-                    if named and named[-1] not in bucket:
-                        bucket.append(named[-1])
+            going_in = words.find(sentence, words.GO_IN)
+            if going_in or words.find(sentence, words.ENTER) or words.find(sentence, words.EXIT):
+                who = _first_named(sentence, cast, bible)
+                bucket = exits if (going_in and leaving) or words.find(sentence, words.EXIT) else enters
+                if who and who not in enters + exits:
+                    bucket.append(who)
 
         # timed lines -> shots
         t = LEAD + (0.4 if enters else 0)
@@ -167,12 +153,17 @@ def _names(bible, cid):
     return [n for n in [c.get("name_ar"), c.get("name")] + list(c.get("aliases", [])) if n]
 
 
+def _first_named(sentence, cast, bible):
+    """The subject: in Darija the first person named is the one who acts (حديدان ضحك على الغولة ورجع)."""
+    for name in sorted((n for c in cast for n in _names(bible, c)), key=len, reverse=True):
+        sentence = sentence.replace(f"ديال {name}", "ديال")                       # "the shop of X": X is not the subject
+    spots = {c: [p for p in (last_position(sentence, n) for n in _names(bible, c)) if p >= 0] for c in cast}
+    named = {c: min(p) for c, p in spots.items() if p}
+    return min(named, key=named.get) if named else None
+
+
 def _actor(text, cast, bible):
-    """The character the narrator talks about (named last before the verb)."""
-    best, pos = None, -1
-    for c in cast:
-        for n in _names(bible, c):
-            p = last_position(text, n)
-            if p > pos:
-                best, pos = c, p
-    return best
+    """Who does the action: the subject of the last sentence that has an action, else of the last sentence with a name."""
+    sentences = [(s, _first_named(s, cast, bible)) for s in re.split(r"[.!؟?]", text)]
+    acting = [who for s, who in sentences if who and pose_for(s) != "idle"]
+    return (acting or [who for _, who in sentences if who] or [None])[-1]

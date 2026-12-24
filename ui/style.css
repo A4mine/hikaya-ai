@@ -4,12 +4,13 @@
 @font-face {font-family: "Hikaya"; font-weight: 700 900; src: local("Graphik Arabic Black"), local("GraphikArabic-Black"), local("Graphik Arabic Bold");}
 :root {--saffron: #F2B33D; --brick: #E4572E; --night: #131C3B; --cream: #FFF3DC;}
 .stApp p, .stApp label, .stApp textarea, .stApp button, .stApp h1, .stApp h2, .stApp h3, .stage, .shot, .steps, .said
-  {font-family: "Hikaya", "Trebuchet MS", sans-serif;}
+  {font-family: "Hikaya", "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Tahoma, sans-serif;}
+/* Arabic or French: the direction is set in app.py. Inside the stage the positions stay in % from the left. */
+.stage, .shot {direction: ltr;} .stage .hello {direction: rtl;}
 .stApp {background: radial-gradient(900px 480px at 50% 0, #2B3A78 0, var(--night) 70%);}
 .block-container {max-width: 1080px; padding-top: 2rem;}
 textarea {font-size: 1.12rem !important; line-height: 1.8 !important; unicode-bidi: plaintext; text-align: start;}
 textarea:placeholder-shown {direction: rtl;}
-h3 {letter-spacing: -.01em;}
 .stButton button {transition: transform .18s, box-shadow .18s, border-color .18s;}
 .stButton button:hover {transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.35);}
 .stButton button[kind="primary"] {font-weight: 600; min-height: 3.1rem;}
@@ -43,7 +44,7 @@ h3 {letter-spacing: -.01em;}
 .road {position: absolute; bottom: 14px; animation: goto 1.5s linear both;}
 .road div {animation: cycle .67s steps(8) infinite;}
 @keyframes goto {from {left: var(--a);} to {left: var(--b);}}
-.percent {position: absolute; z-index: 2; top: 18px; right: 30px; font-size: 3.2rem; font-weight: 900; color: var(--cream);}
+.percent {position: absolute; z-index: 2; top: 18px; left: 30px; font-size: 3.2rem; font-weight: 900; color: var(--cream);}
 .steps {display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: .4rem 0 1rem;}
 .steps div {padding: .75rem .9rem; border-radius: 12px; background: #1E2A55; color: #AEB8DC; font-size: .98rem;}
 .steps .done {color: var(--night); background: var(--saffron); font-weight: 600;}
@@ -59,7 +60,7 @@ h3 {letter-spacing: -.01em;}
 .said {direction: rtl; text-align: right; font-size: .98rem; line-height: 1.6; min-height: 4.8em; display: -webkit-box; -webkit-line-clamp: 3;
   -webkit-box-orient: vertical; overflow: hidden; margin: .5rem 0;}
 
-@media (max-width: 760px) {.stage {height: 330px;} .stage h1 {font-size: 2.5rem;} .stage .say {top: 70px; font-size: 1rem; right: 20px;}
+@media (max-width: 760px) {.stage {height: 330px;} .stage h1 {font-size: 2.5rem;} .stage .say {top: 70px; font-size: 1rem;}
   .actor {transform: translateX(-50%) scale(.72); transform-origin: 50% 100%;} .stage {margin-top: 1.6rem;} .steps {grid-template-columns: 1fr 1fr;}}
 @media (prefers-reduced-motion: reduce) {.actor, .actor *, .road, .road div, .steps .now {animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;}}
 
