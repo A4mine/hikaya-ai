@@ -1,145 +1,145 @@
 {
- "_about": "Our own drawn characters (model sheets in assets/characters/<id>/). Matched to the tale by name (Latin or Arabic aliases). English appearance/clothing go into the image prompt; reference.png guides the image model.",
- "hdidan": {
-  "name": "Hdidan",
-  "name_ar": "حديدان",
-  "aliases": [
-   "حديدان",
-   "hdidan"
-  ],
-  "gender": "male",
-  "age": "child",
-  "personality": "clever, brave, cheeky, loves his mother",
-  "voice_pitch": "+50Hz",
-  "voice_rate": "+8%",
-  "appearance": "small clever Moroccan boy, curly black hair, big brown eyes, warm brown skin, cheeky smile",
-  "clothing": "short royal blue hooded djellaba, white shirt collar, red fez tarbouche with black tassel, yellow babouches",
-  "signature": "red fez with black tassel and blue djellaba",
-  "plays": [
-   "الراعي",
-   "جحا",
-   "الأمير",
-   "الولد",
-   "القنفود"
-  ]
- },
- "lalla_zineb": {
-  "name": "Lalla Zineb",
-  "name_ar": "لالة زينب",
-  "aliases": [
-   "لالة زينب",
-   "لالا زينب",
-   "لالّا زينب",
-   "lalla zineb"
-  ],
-  "gender": "female",
-  "age": "adult",
-  "personality": "kind, hard-working bread seller",
-  "voice_pitch": "+0Hz",
-  "voice_rate": "-5%",
-  "appearance": "kind round-faced Moroccan woman, warm brown skin, gentle smile",
-  "clothing": "sage green headscarf, long sky blue caftan with white embroidery, white sash belt, beige babouches",
-  "signature": "wicker basket full of round Moroccan bread",
-  "plays": [
-   "الجارة",
-   "الأميرة",
-   "السلطانة",
-   "المرا",
-   "البنت"
-  ]
- },
- "si_bouchaib": {
-  "name": "Si Bouchaib",
-  "name_ar": "السي بوشعيب",
-  "aliases": [
-   "السي بوشعيب",
-   "سي بوشعيب",
-   "بوشعيب",
-   "si bouchaib",
-   "bouchaib"
-  ],
-  "gender": "male",
-  "age": "adult",
-  "personality": "rich, greedy merchant who never pays",
-  "voice_pitch": "-18Hz",
-  "voice_rate": "-6%",
-  "appearance": "plump Moroccan merchant, round belly, big black mustache, thick eyebrows, sly look",
-  "clothing": "cream hooded djellaba with gold trim, red fez tarbouche with black tassel, pointed yellow babouches",
-  "signature": "small brown leather money purse in his hand",
-  "plays": [
-   "التاجر",
-   "الشفار",
-   "الجار",
-   "الحطاب"
-  ]
- },
- "ghoula": {
-  "name": "Ghoula",
-  "name_ar": "الغولة",
-  "aliases": [
-   "الغولة",
-   "الغولا",
-   "ghoula"
-  ],
-  "plays": [
-   "عيشة قنديشة",
-   "الغول"
-  ],
-  "only_plays": true,
-  "gender": "female",
-  "age": "adult",
-  "height": 455,
-  "personality": "big scary ogress of the tales, always hungry, naive and easy to trick",
-  "voice_pitch": "-30Hz",
-  "voice_rate": "-8%",
-  "appearance": "big ogress, sage green skin, huge messy dark grey hair, yellow eyes, one tooth out, Amazigh tattoo on the chin",
-  "clothing": "indigo Amazigh dress held by two silver tizerzai fibulae, red woven belt, headband with coins, amber necklace",
-  "signature": "silver fibulae and amber necklace"
- },
- "sultan": {
-  "name": "Sultan",
-  "name_ar": "السلطان",
-  "aliases": [
-   "السلطان",
-   "سلطان",
-   "sultan"
-  ],
-  "plays": [
-   "الملك",
-   "القاضي",
-   "الوزير",
-   "الشيخ",
-   "الفقيه"
-  ],
-  "gender": "male",
-  "age": "adult",
-  "height": 425,
-  "personality": "old king of the tales, rich, bored, fair, loves riddles",
-  "voice_pitch": "-8Hz",
-  "voice_rate": "-10%",
-  "appearance": "tall slim old man, warm brown skin, short grey beard, tired eyes",
-  "clothing": "emerald green djellaba with golden sfifa and aakad buttons, white wool selham, white rezza turban around a red fez, yellow babouches",
-  "signature": "white selham and rezza turban"
- },
- "ajouza": {
-  "name": "Ajouza",
-  "name_ar": "العجوزة",
-  "aliases": [
-   "العجوزة",
-   "لعجوزة",
-   "ajouza"
-  ],
-  "plays": [
-   "الجدة"
-  ],
-  "gender": "female",
-  "age": "adult",
-  "height": 350,
-  "personality": "wise old woman of the tales, clever, kind, a little cheeky",
-  "voice_pitch": "-10Hz",
-  "voice_rate": "-14%",
-  "appearance": "small old Moroccan woman, a little bent, wrinkled kind face, white hair",
-  "clothing": "Jbala folk dress: straw hat with blue wool pompoms, white headscarf, red and white striped mendil, cream dress",
-  "signature": "straw hat with pompoms and striped mendil"
- }
+  "_about": "Our own drawn characters (model sheets in assets/characters/<id>/). Matched to the tale by name (Latin or Arabic aliases). English appearance/clothing go into the image prompt; reference.png guides the image model.",
+  "hdidan": {
+    "name": "Hdidan",
+    "name_ar": "حديدان",
+    "aliases": [
+      "حديدان",
+      "hdidan"
+    ],
+    "gender": "male",
+    "age": "child",
+    "personality": "clever, brave, cheeky, loves his mother",
+    "voice_pitch": "+50Hz",
+    "voice_rate": "+8%",
+    "appearance": "small clever Moroccan boy, curly black hair, big brown eyes, warm brown skin, cheeky smile",
+    "clothing": "short handwoven wool djellaba, indigo blue with thin cream stripes, wide cream qandrissi trousers, small brown leather choukara bag on a red cord, red fez with black tassel, yellow belgha slippers",
+    "signature": "red fez with black tassel and striped blue djellaba",
+    "plays": [
+      "الراعي",
+      "جحا",
+      "الأمير",
+      "الولد",
+      "القنفود"
+    ]
+  },
+  "lalla_zineb": {
+    "name": "Lalla Zineb",
+    "name_ar": "لالة زينب",
+    "aliases": [
+      "لالة زينب",
+      "لالا زينب",
+      "لالّا زينب",
+      "lalla zineb"
+    ],
+    "gender": "female",
+    "age": "adult",
+    "personality": "kind, hard-working bread seller",
+    "voice_pitch": "+0Hz",
+    "voice_rate": "-5%",
+    "appearance": "kind round-faced Moroccan woman, warm brown skin, gentle smile",
+    "clothing": "long sky blue Moroccan caftan with white sfifa braid and aakad buttons, woven Fez hzam belt in green, gold and red, sage green flowered sebniya headscarf, silver khmissa pendant, embroidered red cherbil slippers",
+    "signature": "wicker basket full of round Moroccan bread",
+    "plays": [
+      "الجارة",
+      "الأميرة",
+      "السلطانة",
+      "المرا",
+      "البنت"
+    ]
+  },
+  "si_bouchaib": {
+    "name": "Si Bouchaib",
+    "name_ar": "السي بوشعيب",
+    "aliases": [
+      "السي بوشعيب",
+      "سي بوشعيب",
+      "بوشعيب",
+      "si bouchaib",
+      "bouchaib"
+    ],
+    "gender": "male",
+    "age": "adult",
+    "personality": "rich, greedy merchant who never pays",
+    "voice_pitch": "-18Hz",
+    "voice_rate": "-6%",
+    "appearance": "plump Moroccan merchant, round belly, big black mustache, thick eyebrows, sly look",
+    "clothing": "long cream gandoura, burgundy bedaiya waistcoat with golden sfifa braid, wide golden silk belt, red fez with black tassel, pointed yellow belgha slippers",
+    "signature": "small brown leather money purse in his hand",
+    "plays": [
+      "التاجر",
+      "الشفار",
+      "الجار",
+      "الحطاب"
+    ]
+  },
+  "ghoula": {
+    "name": "Ghoula",
+    "name_ar": "الغولة",
+    "aliases": [
+      "الغولة",
+      "الغولا",
+      "ghoula"
+    ],
+    "plays": [
+      "عيشة قنديشة",
+      "الغول"
+    ],
+    "only_plays": true,
+    "gender": "female",
+    "age": "adult",
+    "height": 455,
+    "personality": "big scary ogress of the tales, always hungry, naive and easy to trick",
+    "voice_pitch": "-30Hz",
+    "voice_rate": "-8%",
+    "appearance": "big ogress, sage green skin, huge messy dark grey hair, yellow eyes, one tooth out, Amazigh tattoo on the chin",
+    "clothing": "indigo Amazigh dress held by two silver tizerzai fibulae, red woven belt, headband with coins, amber necklace",
+    "signature": "silver fibulae and amber necklace"
+  },
+  "sultan": {
+    "name": "Sultan",
+    "name_ar": "السلطان",
+    "aliases": [
+      "السلطان",
+      "سلطان",
+      "sultan"
+    ],
+    "plays": [
+      "الملك",
+      "القاضي",
+      "الوزير",
+      "الشيخ",
+      "الفقيه"
+    ],
+    "gender": "male",
+    "age": "adult",
+    "height": 425,
+    "personality": "old king of the tales, rich, bored, fair, loves riddles",
+    "voice_pitch": "-8Hz",
+    "voice_rate": "-10%",
+    "appearance": "tall slim old man, warm brown skin, short grey beard, tired eyes",
+    "clothing": "emerald green djellaba with golden sfifa and aakad buttons, white wool selham, white rezza turban around a red fez, yellow babouches",
+    "signature": "white selham and rezza turban"
+  },
+  "ajouza": {
+    "name": "Ajouza",
+    "name_ar": "العجوزة",
+    "aliases": [
+      "العجوزة",
+      "لعجوزة",
+      "ajouza"
+    ],
+    "plays": [
+      "الجدة"
+    ],
+    "gender": "female",
+    "age": "adult",
+    "height": 350,
+    "personality": "wise old woman of the tales, clever, kind, a little cheeky",
+    "voice_pitch": "-10Hz",
+    "voice_rate": "-14%",
+    "appearance": "small old Moroccan woman, a little bent, wrinkled kind face, white hair",
+    "clothing": "Jbala folk dress: straw hat with blue wool pompoms, white headscarf, red and white striped mendil, cream dress",
+    "signature": "straw hat with pompoms and striped mendil"
+  }
 }

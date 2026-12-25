@@ -92,17 +92,27 @@ def main(folder, name):
         diff = np.abs(new.astype(int) - base).max(-1).astype(np.uint8)
         diff[front[..., 3] < 250] = 0
         diff[: y0] = 0; diff[top.stop:] = 0
-        spot = cv2.morphologyEx((cv2.GaussianBlur(diff, (9, 9), 0) > 34).astype(np.uint8), cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
-        spot = cv2.dilate(spot, np.ones((45, 45), np.uint8))
+        blink = part == "blink"
+        raw = (cv2.GaussianBlur(diff, (9, 9), 0) > 34).astype(np.uint8)
+        thick = cv2.morphologyEx(raw, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+        around = np.ones((45, 45) if blink else (9, 9), np.uint8)         # the line of the chin is close to an open mouth
+        spot = cv2.dilate(thick if blink else cv2.morphologyEx(raw, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)), around)
         n, lab, st, mid = cv2.connectedComponentsWithStats(spot)
-        # the eyes are the highest big change, the mouth the biggest one
-        order = sorted(range(1, n), key=lambda i: -st[i, 4])[: 2 if part == "blink" else 1]
-        ref = st[order[0], 4]
-        mask = np.isin(lab, [i for i in order if st[i, 4] > 0.35 * ref]).astype(np.uint8)
+        # the eyes are the two biggest changes; the mouth is the thickest one, with the ends of the old smile next to it
+        weight = st[:, 4] if blink else np.bincount(lab[cv2.erode(thick, np.ones((7, 7), np.uint8)) > 0], minlength=n)
+        order = sorted(range(1, n), key=lambda i: -weight[i])[: 2 if blink else 1]
+        keep = [i for i in order if weight[i] > 0.35 * weight[order[0]]]
+        if not blink:
+            tall, (mx, my, mw, mh) = y1 - y0, st[order[0], :4]
+            keep += [i for i in range(1, n) if abs(mid[i][0] - mx - mw / 2) < 0.09 * tall and mid[i][1] > my - 0.012 * tall
+                     and st[i, 1] + st[i, 3] < my + mh + 0.004 * tall]
+        mask = np.isin(lab, keep).astype(np.uint8)
+        if not blink:
+            mask = cv2.dilate(mask, np.ones((11, 11), np.uint8))
         hull = np.zeros_like(mask)
         for c in cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
             cv2.fillPoly(hull, [cv2.convexHull(c)], 255)
-        soft = cv2.GaussianBlur(cv2.erode(hull, np.ones((9, 9), np.uint8)), (21, 21), 0)
+        soft = cv2.GaussianBlur(cv2.erode(hull, np.ones((9, 9) if blink else (5, 5), np.uint8)), (21, 21) if blink else (9, 9), 0)
         soft = np.minimum(soft, front[..., 3])
         small(Image.fromarray(np.dstack([new, soft])[y0:y1, x0:x1]), k).save(out / f"face_{part}.png")
         bx = box(hull)
