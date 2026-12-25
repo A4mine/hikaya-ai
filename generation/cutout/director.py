@@ -75,7 +75,7 @@ def emotion_for(text: str) -> str:
 def cast_for(scene: dict, bible: dict, decor: str, previous_decor: str, prev_cast: list) -> list:
     """Who is on screen (3 at most)."""
     ids = [c["id"] for c in bible["characters"]]
-    mother = next((c["id"] for c in bible["characters"] if c.get("gender") == "female" and c["id"] != "ghoula"), None)
+    mother = next((c["id"] for c in bible["characters"] if c.get("gender") == "female" and c["id"] not in ("ghoula", "ajouza")), None)
     outside = QUOTE.sub(" ", scene.get("source", ""))
     cast = [c for c in scene.get("characters", []) if c in ids]
     if mother and mother not in cast and any(w in _words(outside) for w in MOTHER_WORDS):

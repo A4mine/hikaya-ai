@@ -12,7 +12,7 @@ Projet du Master Multimedia Engineering, Université Ibn Tofaïl. Auteur : **Ami
 
 - L'interface est en arabe et en français (un bouton change la langue). Les contes sont toujours en darija, en lettres arabes.
 - À partir d'une idée, l'agent écrit un nouveau conte et donne les rôles (sultan, pêcheur, ghoula, Jha...) à nos personnages.
-- Cinq personnages : Hdidan, Lalla Zineb, Si Bouchaib, la Ghoula et le Sultan. Les images de base viennent d'outils d'image (Google Flow pour les deux derniers) ; notre code les découpe (`tools/cut_generated.py`) et les anime.
+- Six personnages : Hdidan, Lalla Zineb, Si Bouchaib, la Ghoula, le Sultan et l'Ajouza. Les images de base viennent d'outils d'image (Google Flow pour les trois derniers) ; notre code les découpe (`tools/cut_generated.py`) et les anime.
 - Huit décors, dessinés par notre code (`tools/make_decors.py`) : souk, maison, boutique, forêt, village, palais, désert, mer.
 - `agent/darija_words.py` : notre petit dictionnaire darija, pour trouver le lieu, la pose et l'émotion dans n'importe quel conte.
 
@@ -86,6 +86,6 @@ Ces tests utilisent de fausses réponses du modèle. Ils vérifient l'agent, le 
 
 ## Limites
 
-- Cinq personnages et huit décors. Un autre personnage est joué par l'un des cinq.
+- Six personnages et huit décors. Un autre personnage est joué par l'un des six.
 - Les accessoires de l'histoire ne sont pas dessinés, et il n'y a pas de musique.
 - Le lip-sync suit le son, pas les phonèmes exacts.

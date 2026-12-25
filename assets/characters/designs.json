@@ -120,5 +120,26 @@
   "appearance": "tall slim old man, warm brown skin, short grey beard, tired eyes",
   "clothing": "emerald green djellaba with golden sfifa and aakad buttons, white wool selham, white rezza turban around a red fez, yellow babouches",
   "signature": "white selham and rezza turban"
+ },
+ "ajouza": {
+  "name": "Ajouza",
+  "name_ar": "العجوزة",
+  "aliases": [
+   "العجوزة",
+   "لعجوزة",
+   "ajouza"
+  ],
+  "plays": [
+   "الجدة"
+  ],
+  "gender": "female",
+  "age": "adult",
+  "height": 350,
+  "personality": "wise old woman of the tales, clever, kind, a little cheeky",
+  "voice_pitch": "-10Hz",
+  "voice_rate": "-14%",
+  "appearance": "small old Moroccan woman, a little bent, wrinkled kind face, white hair",
+  "clothing": "Jbala folk dress: straw hat with blue wool pompoms, white headscarf, red and white striped mendil, cream dress",
+  "signature": "straw hat with pompoms and striped mendil"
  }
 }

@@ -106,6 +106,8 @@ def main(folder, name):
         soft = np.minimum(soft, front[..., 3])
         small(Image.fromarray(np.dstack([new, soft])[y0:y1, x0:x1]), k).save(out / f"face_{part}.png")
         bx = box(hull)
+        if bx[2] - bx[0] > 0.6 * (x1 - x0) or bx[3] - bx[1] > 0.25 * (y1 - y0):
+            raise SystemExit(f"{path.name}: more than the {'eyes' if part == 'blink' else 'mouth'} changed, make this picture again")
         print(f"{name} {part}: moved {full[0, 2]:.1f},{full[1, 2]:.1f} px, changed zone {[int(v) for v in bx]}")
 
     act = cells(key(src / f"{name}_act.jpg"))
