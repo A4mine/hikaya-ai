@@ -37,10 +37,14 @@ os.environ.update({
     'OLLAMA_URL': 'http://127.0.0.1:11434', 'LOCAL_MODEL': 'atlas-chat-9b', 'MODELS_DIR': f'{DRIVE}/models',
     'GGUF_URL': 'https://huggingface.co/mradermacher/Atlas-Chat-9B-GGUF/resolve/main/Atlas-Chat-9B.Q4_K_M.gguf',
     'FILMS_COPY': f'{DRIVE}/films', 'PYTHONUNBUFFERED': '1', 'OLLAMA_KEEP_ALIVE': '60m'})
-try:
-    os.environ['GEMINI_API_KEY'] = userdata.get('GEMINI_API_KEY')
-    print('Gemini: OK')
-except Exception:
+for name in ('GEMINI_API_KEY', 'Gemini:', 'Gemini'):          # the names the secret may have
+    try:
+        os.environ['GEMINI_API_KEY'] = userdata.get(name).strip()
+        print('Gemini: OK')
+        break
+    except Exception:
+        pass
+else:
     print('بلا مفتاح Gemini: Atlas-Chat كيكتب القصة، والأصوات ديال edge-tts')
 if not globals().get('ollama') or ollama.poll() is not None:
     ollama = subprocess.Popen(['ollama', 'serve'], stdout=open('/content/ollama.log', 'w'), stderr=subprocess.STDOUT)
