@@ -340,6 +340,18 @@ with st.sidebar:
                 params["project"] = new
                 st.rerun()
 
+if params.get("project"):                                  # an old address: the site restarted and lost this film
+    try:
+        lost = requests.get(f"{API}/projects/{params['project']}", timeout=60).status_code == 404
+    except requests.RequestException:
+        lost = False                                       # the calls below show the message
+    if lost:
+        params.clear()
+        st.session_state.lost = True
+        st.rerun()
+if st.session_state.pop("lost", False):
+    st.info(t("هذا الفيلم لم يعد موجوداً: الموقع أعاد التشغيل. يمكنك إنشاء فيلم جديد."))
+
 if params.get("job"):                                      # a film is being made: show only that
     follow_job(params["job"], call("GET", "/")["steps"])
 elif params.get("project"):

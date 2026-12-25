@@ -124,4 +124,5 @@ FRENCH = {
     '{n} يلعب دوره الأصلي أيضاً: سيكون للشخصيتين نفس الرسم.': '{n} joue déjà son propre rôle : les deux personnages auront le même dessin.',
     'الحكاية طويلة جداً: {n} حرف على الأكثر.': 'Le conte est trop long : {n} caractères au maximum.',
     'السطر الأول يمكن أن يكون العنوان. سطر فارغ يفصل بين مشهدين. ضع الكلام بين علامتي تنصيص، بعد اسم المتكلم.': 'La première ligne peut être le titre. Une ligne vide sépare deux scènes. Mettez les paroles entre guillemets, après le nom de celui qui parle.',
+    'هذا الفيلم لم يعد موجوداً: الموقع أعاد التشغيل. يمكنك إنشاء فيلم جديد.': "Ce film n'existe plus : le site a redémarré. Vous pouvez en créer un nouveau.",
 }
