@@ -6,7 +6,7 @@ Hikaya AI transforme un conte écrit en darija en dessin animé, avec les mêmes
 
 **Essayer en ligne : [hikaya-ai.streamlit.app](https://hikaya-ai.streamlit.app)**. Rien à installer. Le site peut mettre un moment à se réveiller.
 
-Projet du Master Multimedia Engineering, Université Ibn Tofaïl. Auteur : **Amine Drissi Meliani**.
+Projet du Master Multimedia Engineering, Université Ibn Tofaïl. Auteurs : **Amine Drissi Meliani** et **Mohamed Borkali**.
 
 ## Beaucoup de contes, pas un seul
 
