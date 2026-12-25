@@ -54,7 +54,8 @@ if LANG == "ar":
 .block-container :is([data-testid="stHeading"], [data-testid="stCaptionContainer"]) * {text-align: right; direction: rtl;}
 .block-container [data-testid="stHeading"], .block-container [data-testid="stCaptionContainer"] {width: 100%; text-align: right;}
 .stage h1 {left: auto; right: 32px;} .stage .say {left: auto; right: 34px; direction: rtl;}</style>""", unsafe_allow_html=True)
-HELLO = {"hdidan": "أنا حديدان، شنو الحكاية ؟", "lalla_zineb": "مرحبا بيك !", "si_bouchaib": "بشحال هاد الفيلم ؟"}
+HELLO = {"hdidan": "أنا حديدان، شنو الحكاية ؟", "lalla_zineb": "مرحبا بيك !", "si_bouchaib": "بشحال هاد الفيلم ؟",
+         "ghoula": "شكون جا للغابة ديالي ؟", "sultan": "عاودو ليا شي حكاية !", "ajouza": "أجيو نعاود ليكم..."}
 SIZES = {"حوالي 30 ثانية": 3, "حوالي دقيقة": 6, "حوالي 3 دقائق": 16}      # -> number of scenes
 IDEAS = {"الطربوش الضايع": "حديدان ضاع ليه الطربوش فالسوق، والسي بوشعيب بغا يبيعو ليه.",
          "الدجاجة الهضّارة": "السي بوشعيب شرا دجاجة كتهضر، ولكن كتقول غير الحقيقة.",
@@ -106,8 +107,9 @@ def as_url(im):
 @st.cache_data(show_spinner=False)
 def walk_sheet(character_id, height):
     """8 drawings of the walk side by side: (image, width of one)."""
-    frames = [Image.open(io.BytesIO(requests.get(f"{API}/drawings/{character_id}/moves/walk_{i:02d}.png", timeout=30).content)).convert("RGBA")
-              for i in range(1, 17, 2)]
+    get = lambda i: requests.get(f"{API}/drawings/{character_id}/moves/walk_{i:02d}.png", timeout=30)   # noqa: E731
+    steps = range(1, 17, 2) if get(16).ok else range(1, 9)              # a walk has 16 or 8 drawings
+    frames = [Image.open(io.BytesIO(get(i).content)).convert("RGBA") for i in steps]
     scale = height / max(f.height for f in frames)
     frames = [f.resize((round(f.width * scale), round(f.height * scale)), Image.LANCZOS) for f in frames]
     wide = max(f.width for f in frames)
@@ -125,8 +127,10 @@ def stage(inside, small=False):
 def opening(people):
     """The stage of the first page: the characters walk in, and speak when the mouse is on them."""
     actors = ""
-    for p, (start, place) in zip(people, (("-12%", "30%"), ("-26%", "54%"), ("112%", "79%"))):
-        h = 178 if p["age"] == "child" else 235
+    places = {3: (30, 54, 79)}.get(len(people), [22 + 66 * i / max(1, len(people) - 1) for i in range(len(people))])
+    for i, (p, place) in enumerate(zip(people, places)):
+        start, place = "112%" if i >= (len(people) + 1) // 2 else f"{-12 - 14 * i}%", f"{place:.0f}%"
+        h = round((178 if p["age"] == "child" else 235) * (1 if len(people) < 4 else .86))
         sheet, wide = walk_sheet(p["id"], h)
         actors += (
             f'<div class="actor" style="--h:{h}px;--from:{start};--to:{place}"><span class="hello">{HELLO.get(p["id"], p["name_ar"])}</span>'

@@ -72,5 +72,53 @@
    "الجار",
    "الحطاب"
   ]
+ },
+ "ghoula": {
+  "name": "Ghoula",
+  "name_ar": "الغولة",
+  "aliases": [
+   "الغولة",
+   "الغولا",
+   "ghoula"
+  ],
+  "plays": [
+   "عيشة قنديشة",
+   "الغول"
+  ],
+  "only_plays": true,
+  "gender": "female",
+  "age": "adult",
+  "height": 455,
+  "personality": "big scary ogress of the tales, always hungry, naive and easy to trick",
+  "voice_pitch": "-30Hz",
+  "voice_rate": "-8%",
+  "appearance": "big ogress, sage green skin, huge messy dark grey hair, yellow eyes, one tooth out, Amazigh tattoo on the chin",
+  "clothing": "indigo Amazigh dress held by two silver tizerzai fibulae, red woven belt, headband with coins, amber necklace",
+  "signature": "silver fibulae and amber necklace"
+ },
+ "sultan": {
+  "name": "Sultan",
+  "name_ar": "السلطان",
+  "aliases": [
+   "السلطان",
+   "سلطان",
+   "sultan"
+  ],
+  "plays": [
+   "الملك",
+   "القاضي",
+   "الوزير",
+   "الشيخ",
+   "الفقيه"
+  ],
+  "gender": "male",
+  "age": "adult",
+  "height": 425,
+  "personality": "old king of the tales, rich, bored, fair, loves riddles",
+  "voice_pitch": "-8Hz",
+  "voice_rate": "-10%",
+  "appearance": "tall slim old man, warm brown skin, short grey beard, tired eyes",
+  "clothing": "emerald green djellaba with golden sfifa and aakad buttons, white wool selham, white rezza turban around a red fez, yellow babouches",
+  "signature": "white selham and rezza turban"
  }
 }

@@ -32,6 +32,9 @@ TAIL = 0.6            # after the last line
 WALK_TIME = 2.6       # seconds to walk in
 
 
+FLEES = {"هرب", "هربات", "هربت", "هربو", "فلت", "فلتات"}         # ran away, escaped
+
+
 def _words(text):
     return re.findall(r"[\u0600-\u06FF\u0640]+", text)
 
@@ -72,15 +75,20 @@ def emotion_for(text: str) -> str:
 def cast_for(scene: dict, bible: dict, decor: str, previous_decor: str, prev_cast: list) -> list:
     """Who is on screen (3 at most)."""
     ids = [c["id"] for c in bible["characters"]]
-    mother = next((c["id"] for c in bible["characters"] if c.get("gender") == "female"), None)
+    mother = next((c["id"] for c in bible["characters"] if c.get("gender") == "female" and c["id"] != "ghoula"), None)
     outside = QUOTE.sub(" ", scene.get("source", ""))
     cast = [c for c in scene.get("characters", []) if c in ids]
     if mother and mother not in cast and any(w in _words(outside) for w in MOTHER_WORDS):
         cast.append(mother)                                   # "his mother" = Lalla Zineb
     if not cast:                                              # nobody named: the moral, the crowd...
         cast = prev_cast if decor == previous_decor and prev_cast else ids[:3]
-    elif decor == previous_decor and set(cast) < set(prev_cast) and len(cast) < 2:
-        cast = prev_cast                                      # same place: who was there stays
+    elif decor == previous_decor and len(cast) < 2 and not set(_words(outside)) & FLEES:
+        cast = prev_cast if cast[0] in prev_cast else prev_cast[:1] + cast      # same place: who was there stays
+    if decor != previous_decor and len(cast) > 1 and set(_words(outside)) & FLEES:
+        speakers = {line.get("speaker") for line in scene.get("dialogue", [])}
+        runner = next((c for s in re.split(r"[.!؟?،]", outside) if set(_words(s)) & FLEES for c in [_first_named(s, cast, bible)] if c), None)
+        if runner:                                            # he ran away to another place: the others are not there
+            cast = [c for c in cast if c == runner or c in speakers]
     return cast[:3]
 
 

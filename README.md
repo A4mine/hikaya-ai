@@ -12,6 +12,7 @@ Projet du Master Multimedia Engineering, Université Ibn Tofaïl. Auteur : **Ami
 
 - L'interface est en arabe et en français (un bouton change la langue). Les contes sont toujours en darija, en lettres arabes.
 - À partir d'une idée, l'agent écrit un nouveau conte et donne les rôles (sultan, pêcheur, ghoula, Jha...) à nos personnages.
+- Cinq personnages : Hdidan, Lalla Zineb, Si Bouchaib, la Ghoula et le Sultan. Les images de base viennent d'outils d'image (Google Flow pour les deux derniers) ; notre code les découpe (`tools/cut_generated.py`) et les anime.
 - Huit décors, dessinés par notre code (`tools/make_decors.py`) : souk, maison, boutique, forêt, village, palais, désert, mer.
 - `agent/darija_words.py` : notre petit dictionnaire darija, pour trouver le lieu, la pose et l'émotion dans n'importe quel conte.
 
@@ -70,7 +71,7 @@ Les images sont dessinées par plusieurs programmes en même temps (`RENDER_WORK
 | Voix : Gemini TTS (API Google), edge-tts en secours | Choix des voix, du ton, découpage des répliques |
 | Conte à partir d'une idée : Gemini | Contrôle du conte et corrections |
 | Modèle ouvert Atlas-Chat-9B, avec Ollama | Contrôle, corrections et règles de secours |
-| Bibliothèques : FFmpeg, Pillow, NumPy, FastAPI, Streamlit | Personnages, rig, animation, lip-sync, montage, API et interface |
+| Bibliothèques : FFmpeg, Pillow, NumPy, FastAPI, Streamlit | Découpage des personnages, rig, décors, animation, lip-sync, montage, API et interface |
 
 Claude (Anthropic) a aidé à écrire et tester le code. Il ne participe pas à la création du film.
 
@@ -85,6 +86,6 @@ Ces tests utilisent de fausses réponses du modèle. Ils vérifient l'agent, le 
 
 ## Limites
 
-- Trois personnages et trois décors. Un autre personnage est joué par l'un des trois.
+- Cinq personnages et huit décors. Un autre personnage est joué par l'un des cinq.
 - Les accessoires de l'histoire ne sont pas dessinés, et il n'y a pas de musique.
 - Le lip-sync suit le son, pas les phonèmes exacts.
