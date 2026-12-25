@@ -85,7 +85,7 @@ def call(method, path, timeout=60, **kwargs):
     return r.json()
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, ttl=60)
 def our_characters():
     return requests.get(f"{API}/characters", timeout=30).json()
 
