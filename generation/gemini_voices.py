@@ -24,6 +24,9 @@ CAST = {                                             # speaker -> (Gemini voice,
     "hdidan": ("Puck", "playful, clever and cheerful", 3),
     "lalla_zineb": ("Sulafat", "gentle mother, a little sad and worried", 0),
     "si_bouchaib": ("Algenib", "loud, greedy and comic merchant", 0),
+    "ghoula": ("Autonoe", "big hungry ogress of a children's tale, hoarse, slow and funny", -4),
+    "sultan": ("Iapetus", "old king, dignified, slow and a little bored", -1),
+    "ajouza": ("Gacrux", "very old wise grandmother, soft trembling voice, a little cheeky", 0),
 }
 OTHERS = {"female": ("Vindemiatrix", "Kore", "Leda"), "male": ("Orus", "Achird", "Fenrir")}   # characters of a new tale
 

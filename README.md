@@ -57,6 +57,10 @@ Le notebook `notebooks/Hikaya_Colab_Final.ipynb` lance le même code avec le mod
 
 Pour chaque scène, Atlas-Chat choisit le décor, les poses et l'émotion dans des listes fermées. Notre code vérifie la réponse et redemande si elle est mauvaise. Après deux échecs, nos règles décident. Le texte d'un conte collé n'est jamais modifié.
 
+### Notre modèle d'émotions
+
+`agent/emotion_model.py` reconnaît l'émotion d'une phrase en darija (neutre, joie, tristesse, colère, surprise). Nous l'avons entraîné à partir de zéro : régression softmax sur des morceaux de mots, sans GPU. Sur 1624 phrases jamais vues, il a 48,3 % de bonnes réponses, contre 31,7 % pour notre dictionnaire seul. Dans le film, le dictionnaire répond d'abord ; le modèle répond quand le dictionnaire ne trouve rien et que sa confiance atteint 35 %. L'entraînement complet est dans `notebooks/Hikaya_Modele_Emotions.ipynb`. Données : [BRIGHTER](https://huggingface.co/datasets/brighter-dataset/BRIGHTER-emotion-categories), partie `ary`, CC-BY 4.0.
+
 Les images sont dessinées par plusieurs programmes en même temps (`RENDER_WORKERS`). Sur un PC à 8 cœurs logiques, l'animation d'un film de 2 min 46 prend environ 1 minute, sans compter les voix.
 
 ## Externe et travail personnel

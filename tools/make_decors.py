@@ -3,6 +3,7 @@ tools/make_decors.py - draws ALL the decors of the films with our own code (Pill
 
     python tools/make_decors.py                  -> assets/decors/*.png (1280x720)
     python tools/make_decors.py forest sea       -> only these ones
+    python tools/make_decors.py --svg            -> vector files in decors_svg/ (Illustrator, Inkscape, Figma)
 
 Every decor keeps the same floor: the horizon of the ground is near y = 560 and the characters stand at y = 655.
 Everything is drawn twice as big, then reduced: smooth lines. Any PNG with the same name can replace a decor.
@@ -22,6 +23,14 @@ WOOD, DARK, GOLD, CREAM, RED, GREEN, BLUE = "#8b5a2b", "#5e3422", "#e0a526", "#f
 
 def rgb(color):
     return tuple(int(color[i:i + 2], 16) for i in (1, 3, 5)) if isinstance(color, str) else color
+
+
+def hexa(color):
+    return "#%02x%02x%02x" % tuple(rgb(color))
+
+
+def path(points):
+    return " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
 
 
 def mix(a, b, t):
@@ -48,10 +57,36 @@ def dome(cx, y, r):
     return oval(cx, y, r, r * 1.08, 180, 360)
 
 
+def right_of(points, cut):
+    """The part of a form on the right of a vertical line (for the shadow side)."""
+    out = []
+    for (x0, y0), (x1, y1) in zip(points, points[1:] + points[:1]):
+        if x0 >= cut:
+            out.append((x0, y0))
+        if (x0 >= cut) != (x1 >= cut):
+            out.append((cut, y0 + (y1 - y0) * (cut - x0) / (x1 - x0)))
+    return out
+
+
 class Scene:
     def __init__(self, top, bottom, seed=1):
         random.seed(seed)
         self.im = self.shade(top, bottom, 0, 600)
+        self.svg, self.defs = [], []                               # the same drawing as vector shapes
+        self.svg.append(f'<rect width="{W}" height="{H}" fill="{self.gradient(top, bottom, 0, 600)}"/>')
+
+    def gradient(self, top, bottom, y0, y1):
+        name = f"g{len(self.defs)}"
+        self.defs.append(f'<linearGradient id="{name}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="{y0:.1f}" y2="{max(y1, y0 + 1):.1f}">'
+                         f'<stop offset="0" stop-color="{hexa(top)}"/><stop offset="1" stop-color="{hexa(bottom)}"/></linearGradient>')
+        return f"url(#{name})"
+
+    def spot(self, x, y, r, color, power):
+        """A soft light as a radial gradient."""
+        name = f"g{len(self.defs)}"
+        self.defs.append(f'<radialGradient id="{name}"><stop offset="0" stop-color="{hexa(color)}" stop-opacity="{power}"/>'
+                         f'<stop offset="1" stop-color="{hexa(color)}" stop-opacity="0"/></radialGradient>')
+        self.svg.append(f'<circle cx="{x}" cy="{y}" r="{r:.1f}" fill="url(#{name})"/>')
 
     @staticmethod
     def shade(top, bottom, y0, y1):
@@ -69,27 +104,34 @@ class Scene:
         """A form with an ink outline, lighter at the top, darker at the bottom. side: shadow on its right part."""
         ys, xs = [p[1] for p in points], [p[0] for p in points]
         m = self.mask(points)
+        ink = hexa(INK)
         if shadow:
+            self.svg.append(f'<polygon points="{path([(x + shadow, y + shadow / 2) for x, y in points])}" fill="{ink}" opacity="0.2"/>')
             soft = ImageChops.offset(m, shadow * S, shadow * S // 2).filter(ImageFilter.GaussianBlur(shadow * S * 0.6))
             self.im.paste(Image.new("RGB", self.im.size, INK), (0, 0), soft.point(lambda v: int(v * 0.3)))
         self.im.paste(self.shade(mix(color, "#fff4d6", light), mix(color, "#4a2e1c", dark), min(ys), max(ys)), (0, 0), m)
+        self.svg.append(f'<polygon points="{path(points)}" fill="{self.gradient(mix(color, "#fff4d6", light), mix(color, "#4a2e1c", dark), min(ys), max(ys))}"/>')
         if side:
             cut = min(xs) + (max(xs) - min(xs)) * (1 - side)
             band = ImageChops.multiply(m, self.mask(rect(cut, min(ys), max(xs) - cut, max(ys) - min(ys))))
             self.im.paste(Image.new("RGB", self.im.size, INK), (0, 0), band.point(lambda v: int(v * 0.16)))
+            self.svg.append(f'<polygon points="{path(right_of(points, cut))}" fill="{ink}" opacity="0.16"/>')
         if line:
             self.line(points + points[:1], line)
 
     def line(self, points, width=3, color=INK):
+        self.svg.append(f'<polyline points="{path(points)}" fill="none" stroke="{hexa(color)}" stroke-width="{width}" stroke-linejoin="round"/>')
         ImageDraw.Draw(self.im).line([(x * S, y * S) for x, y in points], fill=rgb(color), width=round(width * S), joint="curve")
 
     def glow(self, x, y, r, color="#ffe9a8", power=0.55):
+        self.spot(x, y, r, color, power)
         m = Image.new("L", self.im.size)
         ImageDraw.Draw(m).ellipse([(x - r / 2) * S, (y - r / 2) * S, (x + r / 2) * S, (y + r / 2) * S], fill=int(255 * power))
         self.im.paste(Image.new("RGB", self.im.size, rgb(color)), (0, 0), m.filter(ImageFilter.GaussianBlur(r * S / 4)))
 
     def ground(self, top, bottom, y=560, line=True):
         self.im.paste(self.shade(top, bottom, y, H), (0, 0), self.mask(rect(0, y, W, H - y)))
+        self.svg.append(f'<rect y="{y}" width="{W}" height="{H - y}" fill="{self.gradient(top, bottom, y, H)}"/>')
         soft = self.mask(rect(0, y, W, 16)).filter(ImageFilter.GaussianBlur(8 * S))
         self.im.paste(Image.new("RGB", self.im.size, INK), (0, 0), soft.point(lambda v: int(v * 0.22)))
         if line:
@@ -112,6 +154,7 @@ class Scene:
             star = [(cx + (r if k % 2 == 0 else r * 0.62) * math.cos(k * math.pi / 8),
                      cy + (r if k % 2 == 0 else r * 0.62) * math.sin(k * math.pi / 8)) for k in range(16)]
             d.polygon([(a * S, b * S) for a, b in star], fill=rgb(colors[i % 4]))
+            self.svg.append(f'<polygon points="{path(star)}" fill="{colors[i % 4]}"/><circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r * .28:.1f}" fill="{colors[(i + 2) % 4]}"/>')
             d.ellipse([(cx - r * .28) * S, (cy - r * .28) * S, (cx + r * .28) * S, (cy + r * .28) * S], fill=rgb(colors[(i + 2) % 4]))
         self.line(rect(x, y, w, h) + [(x, y)], 2.4)
 
@@ -125,6 +168,7 @@ class Scene:
         layer = Image.new("L", self.im.size)
         d = ImageDraw.Draw(layer)
         for dx, dy, r in ((-60, 8, 26), (-25, -8, 36), (20, -14, 42), (62, 6, 28)):
+            self.svg.append(f'<ellipse cx="{x + dx * k:.1f}" cy="{y + dy * k:.1f}" rx="{r * k:.1f}" ry="{r * k * .7:.1f}" fill="{hexa(color)}"/>')
             d.ellipse([(x + (dx - r) * k) * S, (y + (dy - r * .7) * k) * S, (x + (dx + r) * k) * S, (y + (dy + r * .7) * k) * S], fill=200)
         self.im.paste(Image.new("RGB", self.im.size, rgb(color)), (0, 0), layer.filter(ImageFilter.GaussianBlur(2 * S)))
 
@@ -166,6 +210,12 @@ class Scene:
 
     def save(self, name, folder=OUT):
         folder.mkdir(parents=True, exist_ok=True)
+        if SVG:
+            (folder / f"{name}.svg").write_text(
+                f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><title>{name}</title>'
+                f'<desc>Hikaya AI - generated by our code, tools/make_decors.py</desc><defs>{"".join(self.defs)}</defs>\n'
+                + "\n".join(self.svg) + "\n</svg>\n", encoding="utf-8")
+            return
         self.im.resize((W, H), Image.LANCZOS).save(folder / f"{name}.png", optimize=True)
 
 
@@ -347,7 +397,10 @@ def palace():
     for x in (40, 370, 700, 1030):                                                                          # arcades on a garden
         s.shape(arch(x, 562, 210, 400, True), "#8fd0ea", 3, .1, 0)
         clip, before = s.mask(arch(x, 562, 210, 400, True)), s.im.copy()
+        s.defs.append(f'<clipPath id="c{x}"><polygon points="{path(arch(x, 562, 210, 400, True))}"/></clipPath>')
+        s.svg.append(f'<g clip-path="url(#c{x})">')
         s.shape(rect(x - 20, 440, 260, 130), "#6fae5e", 2.2); s.palm(x + 95, 500, 130, .62)
+        s.svg.append("</g>")
         s.im = Image.composite(s.im, before, clip); s.line(arch(x, 562, 210, 400, True), 3.4)
         s.line(arch(x - 14, 562, 238, 418, True), 3, GOLD)
     for x in (0, 310, 640, 970, 1262):
@@ -424,11 +477,12 @@ def sea():
 
 
 ALL = {f.__name__: f for f in (souk, house, shop, forest, village, palace, desert, sea)}
-FOLDER = OUT
+SVG = "--svg" in sys.argv
+FOLDER = OUT.parents[1] / "decors_svg" if SVG else OUT
 
 if __name__ == "__main__":
-    names = [a for a in sys.argv[1:] if not a.startswith("--out=")]
-    FOLDER = next((Path(a[6:]) for a in sys.argv[1:] if a.startswith("--out=")), OUT)
+    names = [a for a in sys.argv[1:] if not a.startswith("--")]
+    FOLDER = next((Path(a[6:]) for a in sys.argv[1:] if a.startswith("--out=")), FOLDER)
     for name in names or ALL:
         ALL[name]()
         print(name)

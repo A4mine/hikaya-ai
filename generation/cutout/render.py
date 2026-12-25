@@ -19,7 +19,9 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import config
 from generation.cutout import director
 from render.subtitles import ffmpeg_binary
-from generation.cutout.puppet import Sprites, can_talk, has_drawings, has_rig, rig_puppet, talking_puppet
+from generation.cutout.ambience import Ambience
+from generation.cutout.puppet import (Sprites, can_talk, face_puppet, has_drawings, has_face, has_rig, rig_puppet,
+                                      talking_puppet)
 
 W, H, FPS, SR = 1280, 720, 24, 44100
 GROUND = 655
@@ -157,7 +159,7 @@ def subtitle_parts(text, duration, max_chars=62):
 # ------------------------------------------------------------------ film
 
 def _positions(n):
-    return {1: [640], 2: [420, 880], 3: [270, 640, 1010]}.get(n, [640])
+    return {1: [640], 2: [420, 880], 3: [270, 640, 1010]}.get(n) or [round(150 + 980 * i / (n - 1)) for i in range(n)]
 
 
 def _crop_zoom(img, z, cx, cy):
@@ -174,10 +176,13 @@ class Painter:
     def __init__(self, job: dict):
         self.job, self.subs = job, Subtitles()
         self.sprites = {}
+        designs = json.loads((config.ROOT / "assets" / "characters" / "designs.json").read_text(encoding="utf-8"))
         for cid, age in job["chars"].items():
             idle_h = Image.open(config.ROOT / "assets" / "characters" / cid / "moves" / "idle.png").height
-            self.sprites[cid] = Sprites(cid, TARGET_H["child" if age in ("child", "young") else "adult"] / idle_h)
+            tall = designs.get(cid, {}).get("height") or TARGET_H["child" if age in ("child", "young") else "adult"]
+            self.sprites[cid] = Sprites(cid, tall / idle_h)
         self.decors = {p.stem: Image.open(p).convert("RGBA") for p in DECORS.glob("*.png")}
+        self.alive = {}
         self.black = Image.new("RGBA", (W, H), (0, 0, 0, 255))
 
     def title(self, f):
@@ -210,13 +215,17 @@ class Painter:
         sc, t, tracks = self.job["timeline"][si], f / FPS, self.job["tracks"]
         cast = [c for c in sc["cast"] if c in self.sprites]
         xs = dict(zip(cast, _positions(len(cast))))
-        decor = self.decors.get(sc["decor"], self.decors["souk"])
+        name = sc["decor"] if sc["decor"] in self.decors else "souk"
+        if name not in self.alive:
+            self.alive[name] = Ambience(name, self.decors[name])
+        air = self.alive[name]
+        clock = sc.get("clock", 0.0) + t                         # the clouds go on from one scene to the next
         shot = next((s for s in sc["shots"] if s["start"] <= t < s["end"]), sc["shots"][-1])
         line = sc["lines"][shot["line"]] if shot.get("line") is not None else None
         if shot["kind"] == "medium" and can_talk(shot["who"]) and shot["who"] in xs:
-            frame = _medium(decor, shot, t, line, tracks, xs[shot["who"]], sc["emotion"])
+            frame = _medium(air, clock, shot, t, line, tracks, xs[shot["who"]], sc["emotion"])
         else:
-            frame = _wide(decor, sc, shot, t, cast, xs, self.sprites, line, tracks)
+            frame = _wide(air, clock, sc, shot, t, cast, xs, self.sprites, line, tracks)
         if line:
             lt = t - shot["start"]
             part = next((p for a, b, p in self.job["parts"][line["path"]] if a <= lt < b), None)
@@ -321,6 +330,7 @@ def render_film(project_dir, title="", progress=None) -> Path:
     mix = np.zeros(int(total * SR) + SR, np.float32)
     t0 = TITLE_S
     for sc, n in zip(timeline, frames):                          # voices into the mix
+        sc["clock"] = t0
         for k, line in enumerate(sc["lines"]):
             shot = next((s for s in sc["shots"] if s.get("line") == k), None)
             if shot:
@@ -350,8 +360,8 @@ def render_film(project_dir, title="", progress=None) -> Path:
     return final
 
 
-def _wide(decor, sc, shot, t, cast, xs, sprites, line, tracks):
-    frame = decor.copy()
+def _wide(air, clock, sc, shot, t, cast, xs, sprites, line, tracks):
+    frame = air.back(clock)
     for cid in sorted(cast, key=lambda c: xs[c]):
         sp = sprites[cid]
         x = xs[cid]
@@ -374,6 +384,7 @@ def _wide(decor, sc, shot, t, cast, xs, sprites, line, tracks):
             pose = "talk" if pose == "idle" else pose
         img = sp.pose(pose, flip)
         frame.alpha_composite(img, (int(x - img.width / 2), int(GROUND - img.height + breath)))
+    air.front(frame, clock)
     z = 1 + 0.05 * min(1, (t - shot["start"]) / max(0.1, shot["end"] - shot["start"]))
     return _crop_zoom(frame, z, W / 2, H * 0.55)
 
@@ -396,17 +407,11 @@ def _gesture(shot, t, line, emotion="neutral"):
     return beats[int(lt / 1.3) % len(beats)]
 
 
-_CLOSE = {}
-
-
 def _close_decor(decor, bx):
-    key = (id(decor), bx)                                        # the decors live as long as the worker
-    if key not in _CLOSE:
-        _CLOSE[key] = decor.crop((bx - 400, 110, bx + 400, 560)).resize((W, H), Image.BILINEAR)
-    return _CLOSE[key]
+    return decor.crop((bx - 400, 110, bx + 400, 560)).resize((W, H), Image.BILINEAR)
 
 
-def _medium(decor, shot, t, line, tracks, stage_x, emotion="neutral"):
+def _medium(air, clock, shot, t, line, tracks, stage_x, emotion="neutral"):
     who = shot["who"]
     mouth, v = "mouth_closed", 0.0
     if line:
@@ -417,10 +422,12 @@ def _medium(decor, shot, t, line, tracks, stage_x, emotion="neutral"):
     tilt = 3 * np.sin(2 * np.pi * t * 1.5) * min(v * 1.5, 1) if v else 0
     if has_rig(who):
         img = rig_puppet(who).frame(mouth, v, t, _gesture(shot, t, line, emotion), tilt * 0.6)
+    elif has_face(who):
+        img = face_puppet(who).frame(mouth, t, tilt * 0.25)
     else:
         img = talking_puppet(who).frame(mouth, bob=int(v * 3), tilt=tilt)          # bust fills the frame, legs below
     bx = min(max(stage_x, 400), W - 400)
-    frame = _close_decor(decor, bx).copy()
+    frame = _close_decor(air.front(air.back(clock), clock), bx)
     side = -110 if stage_x < W / 2 else 110
     top = 0.02 if has_rig(who) else 0.16
     frame.alpha_composite(img, (int(W / 2 - img.width / 2 + side), int(H * top + 3 * np.sin(2 * np.pi * t / 2.4))))

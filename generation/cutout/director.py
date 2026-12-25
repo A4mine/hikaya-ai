@@ -18,12 +18,14 @@ import re
 from pathlib import Path
 
 from agent import darija_words as words
+from agent import emotion_model
 from agent.darija_source import last_position
 
 MOTHER_WORDS = ["مو", "مّو", "مّي", "مي", "ماما"]
 QUOTE = re.compile(r'"[^"]*"|«[^»]*»')
 
 DECORS_DIR = Path(__file__).resolve().parents[2] / "assets" / "decors"
+CONFIDENT = 0.35      # chosen by looking at 5 tales: below, the trained model (social media sentences) is often wrong
 GAP = 0.35            # silence between two lines
 LEAD = 0.5            # before the first line of a scene
 TAIL = 0.6            # after the last line
@@ -52,9 +54,19 @@ def pose_for(text: str, default="idle") -> str:
     return words.best(text, words.POSES, default)
 
 
+def emotion_by_words(text: str):
+    """Our dictionary: the narrator's words first, then what the characters say. None = no word of emotion."""
+    return words.best(QUOTE.sub(" ", text), words.EMOTIONS, None) or words.best(text, words.EMOTIONS, None)
+
+
 def emotion_for(text: str) -> str:
-    """The narrator's words first, then what the characters say."""
-    return words.best(QUOTE.sub(" ", text), words.EMOTIONS, None) or words.best(text, words.EMOTIONS, "neutral")
+    """Our dictionary first. When it finds nothing, our TRAINED model (agent/emotion_model.py) answers,
+    only when it is confident enough."""
+    found = emotion_by_words(text)
+    if found:
+        return found
+    guess = emotion_model.predict(text)
+    return guess[0] if guess and guess[1] >= CONFIDENT else "neutral"
 
 
 def cast_for(scene: dict, bible: dict, decor: str, previous_decor: str, prev_cast: list) -> list:

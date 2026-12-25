@@ -126,7 +126,8 @@ def suggest_roles(names: list, designs: dict, busy: list) -> dict:
         words = name.split()
         gender, age = {**ROLES, **COMMON}.get(name) or (
             "female" if words[0] in FEMALE or words[-1] in FEMALE or words[-1].endswith("ة") else "male", "adult")
-        same = [k for k in free if designs[k]["gender"] == gender]
+        made_for = [k for k in free if name in designs[k].get("plays", [])]          # e.g. the judge -> the Sultan's drawing
+        same = made_for or [k for k in free if designs[k]["gender"] == gender and not designs[k].get("only_plays")]
         if same:
             roles[name] = max(same, key=lambda k: designs[k].get("age", "adult") == age)
             free.remove(roles[name])

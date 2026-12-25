@@ -19,7 +19,8 @@ Write ONLY in Moroccan Darija with Arabic letters (ديال، كان، بزاف�
 The person gives an idea, in any language. Follow it. Write {n} short scenes: a beginning, a problem, a trick, a funny or wise end.
 You have only these actors (id: usual name, what they look like):
 {cast}
-Each actor plays himself OR another role of a Moroccan tale (السلطان، الغولة، جحا، الراعي، الصياد، الحطاب، القاضي، العجوزة...).
+Use 2 or 3 actors (4 at most), only those who fit the idea: the Ghoula only in a tale with an ogress.
+Each actor plays himself OR another role of a Moroccan tale (جحا، الراعي، الصياد، الحطاب، القاضي، التاجر، الأميرة...).
 If the idea names our actors, they keep their usual names. If the idea is about other people, give these roles to the actors who fit
 (same gender, close age). Then the usual name of this actor never appears:
 write الصياد, not الصياد حديدان. Never more characters than actors. "cast" = the actors used and the name of the role, always written the same way.
@@ -43,7 +44,9 @@ def cast_of(story: dict, designs: dict) -> dict:
     """Actor id -> name of the role in this tale (his own name when the model says nothing)."""
     cast = story.get("cast")
     return {k: str(v).strip() for k, v in cast.items()} if isinstance(cast, dict) and cast else {
-        k: v["name_ar"] for k, v in designs.items()}
+        k: v["name_ar"] for k, v in designs.items() if any(
+            last_position(str(s.get("narration", "")), n) >= 0 or k in [l.get("speaker") for l in s.get("lines") or [] if isinstance(l, dict)]
+            for s in story.get("scenes") or [] if isinstance(s, dict) for n in [v["name_ar"]] + v.get("aliases", []))}
 
 
 def repair(story: dict, designs: dict) -> dict:

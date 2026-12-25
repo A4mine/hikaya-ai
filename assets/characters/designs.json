@@ -14,7 +14,14 @@
   "voice_rate": "+8%",
   "appearance": "small clever Moroccan boy, curly black hair, big brown eyes, warm brown skin, cheeky smile",
   "clothing": "short royal blue hooded djellaba, white shirt collar, red fez tarbouche with black tassel, yellow babouches",
-  "signature": "red fez with black tassel and blue djellaba"
+  "signature": "red fez with black tassel and blue djellaba",
+  "plays": [
+   "الراعي",
+   "جحا",
+   "الأمير",
+   "الولد",
+   "القنفود"
+  ]
  },
  "lalla_zineb": {
   "name": "Lalla Zineb",
@@ -32,7 +39,14 @@
   "voice_rate": "-5%",
   "appearance": "kind round-faced Moroccan woman, warm brown skin, gentle smile",
   "clothing": "sage green headscarf, long sky blue caftan with white embroidery, white sash belt, beige babouches",
-  "signature": "wicker basket full of round Moroccan bread"
+  "signature": "wicker basket full of round Moroccan bread",
+  "plays": [
+   "الجارة",
+   "الأميرة",
+   "السلطانة",
+   "المرا",
+   "البنت"
+  ]
  },
  "si_bouchaib": {
   "name": "Si Bouchaib",
@@ -51,6 +65,12 @@
   "voice_rate": "-6%",
   "appearance": "plump Moroccan merchant, round belly, big black mustache, thick eyebrows, sly look",
   "clothing": "cream hooded djellaba with gold trim, red fez tarbouche with black tassel, pointed yellow babouches",
-  "signature": "small brown leather money purse in his hand"
+  "signature": "small brown leather money purse in his hand",
+  "plays": [
+   "التاجر",
+   "الشفار",
+   "الجار",
+   "الحطاب"
+  ]
  }
 }

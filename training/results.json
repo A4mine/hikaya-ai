@@ -1,0 +1,102 @@
+{
+  "data": {
+    "train": 1608,
+    "dev": 534,
+    "test": 1624,
+    "train_labels": {
+      "neutral": 454,
+      "happy": 302,
+      "sad": 244,
+      "angry": 357,
+      "surprised": 251
+    }
+  },
+  "settings": {
+    "strength": 0.0001,
+    "balance": 0.5,
+    "threshold": 0.2
+  },
+  "test": {
+    "always_neutral": {
+      "accuracy": 0.28,
+      "macro_f1": 0.087,
+      "f1": {
+        "neutral": 0.437,
+        "happy": 0.0,
+        "sad": 0.0,
+        "angry": 0.0,
+        "surprised": 0.0
+      }
+    },
+    "our_rules": {
+      "accuracy": 0.317,
+      "macro_f1": 0.187,
+      "f1": {
+        "neutral": 0.453,
+        "happy": 0.126,
+        "sad": 0.237,
+        "angry": 0.086,
+        "surprised": 0.031
+      }
+    },
+    "our_model": {
+      "accuracy": 0.483,
+      "macro_f1": 0.477,
+      "f1": {
+        "neutral": 0.521,
+        "happy": 0.529,
+        "sad": 0.526,
+        "angry": 0.426,
+        "surprised": 0.382
+      }
+    },
+    "rules_then_model": {
+      "accuracy": 0.48,
+      "macro_f1": 0.471,
+      "f1": {
+        "neutral": 0.526,
+        "happy": 0.542,
+        "sad": 0.522,
+        "angry": 0.414,
+        "surprised": 0.349
+      }
+    }
+  },
+  "test_confusion_model": {
+    "neutral": [
+      272,
+      58,
+      16,
+      50,
+      58
+    ],
+    "happy": [
+      98,
+      156,
+      10,
+      28,
+      12
+    ],
+    "sad": [
+      34,
+      18,
+      122,
+      40,
+      40
+    ],
+    "angry": [
+      106,
+      44,
+      34,
+      140,
+      38
+    ],
+    "surprised": [
+      80,
+      10,
+      28,
+      38,
+      94
+    ]
+  }
+}
