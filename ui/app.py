@@ -90,7 +90,7 @@ def our_characters():
     return requests.get(f"{API}/characters", timeout=30).json()
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, ttl=600)
 def picture(path, height):
     """A drawing of the API, reduced, ready to be put in the page."""
     im = Image.open(io.BytesIO(requests.get(f"{API}{path}", timeout=30).content)).convert("RGBA")
@@ -104,7 +104,7 @@ def as_url(im):
     return "data:image/webp;base64," + base64.b64encode(out.getvalue()).decode()
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, ttl=600)
 def walk_sheet(character_id, height):
     """8 drawings of the walk side by side: (image, width of one)."""
     get = lambda i: requests.get(f"{API}/drawings/{character_id}/moves/walk_{i:02d}.png", timeout=30)   # noqa: E731
