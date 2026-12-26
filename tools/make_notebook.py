@@ -16,20 +16,16 @@ md("""
 """)
 md("## 1. الـGPU\nخاص يبان `Tesla T4`.")
 code("!nvidia-smi --query-gpu=name,memory.total --format=csv")
-md("## 2. Google Drive والكود\nالكود كيتقرا من `MyDrive/hikaya-ai/hikaya-ai-final.zip`، وإلى ما كانش كيجي من GitHub. ملي يطلب الإذن، قبل.")
+md("## 2. Google Drive والكود\nالكود كيجي من GitHub (آخر نسخة). Drive كيتستعمل للموديل وباش يتحفظ الفيلم. ملي يطلب الإذن، قبل.")
 code("""
 from google.colab import drive
 drive.mount('/content/drive')
-import os, shutil, zipfile
+import os, shutil
 DRIVE = '/content/drive/MyDrive/hikaya-ai'
-REPO = '__REPO__'
 os.chdir('/content')
 shutil.rmtree('/content/hikaya-ai', ignore_errors=True)
-if os.path.exists(f'{DRIVE}/hikaya-ai-final.zip'):
-    zipfile.ZipFile(f'{DRIVE}/hikaya-ai-final.zip').extractall('/content')
-else:
-    os.makedirs(DRIVE, exist_ok=True)
-    !git clone -q {REPO} /content/hikaya-ai
+os.makedirs(DRIVE, exist_ok=True)
+!git clone -q __REPO__ /content/hikaya-ai
 os.chdir('/content/hikaya-ai')
 print(sorted(os.listdir('.')))
 """.replace("__REPO__", REPO))
@@ -50,7 +46,7 @@ md("""
 """)
 code("""
 os.environ.update({
-    'ANIMATION': 'cutout', 'TTS_BACKEND': 'edge', 'DIRECTOR': 'llm', 'LLM_PROVIDER': 'local',
+    'ANIMATION': 'cutout', 'TTS_BACKEND': 'auto', 'DIRECTOR': 'llm', 'LLM_PROVIDER': 'local',
     'OLLAMA_URL': 'http://127.0.0.1:11434', 'LOCAL_MODEL': 'atlas-chat-9b', 'MODELS_DIR': f'{DRIVE}/models',
     'GGUF_URL': 'https://huggingface.co/mradermacher/Atlas-Chat-9B-GGUF/resolve/main/Atlas-Chat-9B.Q4_K_M.gguf',
     'PYTHONUNBUFFERED': '1'})
@@ -77,8 +73,15 @@ display(pd.DataFrame([{'scène': e['scene'], 'décidé par': e['source'], **e['f
                        'problèmes': [p for a in e['attempts'] for p in a['problems']], 'texte': e['text']}
                       for e in report['scenes']]))
 """)
-md("## 8. الأصوات بالدارجة (API: edge-tts)")
+md("## 8. الأصوات بالدارجة (API: Gemini TTS)\nالمفتاح كيتقرا من Secrets. إلا ما كانش، ولا سالا الحد الفابور، الفيلم كامل كيستعمل edge-tts.")
 code("""
+from google.colab import userdata
+for name in ('GEMINI_API_KEY', 'Gemini:', 'Gemini'):          # the names the secret may have
+    try:
+        os.environ['GEMINI_API_KEY'] = userdata.get(name).strip()
+        break
+    except Exception:
+        pass
 !python run_cli.py --project {PROJECT} --step voices
 from IPython.display import Audio, display
 display(Audio(f'outputs/{PROJECT}/voices/scene_01_00.mp3'))
