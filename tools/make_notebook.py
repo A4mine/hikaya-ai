@@ -36,9 +36,17 @@ code("""
 !apt-get -qq install -y zstd > /dev/null
 !curl -fsSL https://ollama.com/install.sh | sh > /dev/null 2>&1
 import subprocess, time, requests
-subprocess.Popen(['ollama', 'serve'], stdout=open('/content/ollama.log', 'w'), stderr=subprocess.STDOUT)
-time.sleep(8)
-print(requests.get('http://127.0.0.1:11434').text)
+def start_ollama():
+    '''Starts Ollama if it does not answer. It has its own session: the stop button does not close it.'''
+    for i in range(60):
+        try:
+            return requests.get('http://127.0.0.1:11434', timeout=2).text
+        except requests.RequestException:
+            if i == 0:
+                subprocess.Popen(['ollama', 'serve'], stdout=open('/content/ollama.log', 'a'), stderr=subprocess.STDOUT, start_new_session=True)
+            time.sleep(1)
+    raise RuntimeError('Ollama ne démarre pas : voir /content/ollama.log')
+print(start_ollama())
 """)
 md("""
 ## 5. الموديل Atlas-Chat-9B
@@ -50,14 +58,17 @@ os.environ.update({
     'OLLAMA_URL': 'http://127.0.0.1:11434', 'LOCAL_MODEL': 'atlas-chat-9b', 'MODELS_DIR': f'{DRIVE}/models',
     'GGUF_URL': 'https://huggingface.co/mradermacher/Atlas-Chat-9B-GGUF/resolve/main/Atlas-Chat-9B.Q4_K_M.gguf',
     'PYTHONUNBUFFERED': '1'})
+start_ollama()
 !python -c "from agent.llm import install_model; install_model()"
 !ollama list
+assert 'atlas-chat-9b' in subprocess.run(['ollama', 'list'], capture_output=True, text=True).stdout, 'Modèle absent : relancer cette cellule'
 """)
 md("""
 ## 6. الـagent: الشخصيات، المشاهد، والمخرج
 لكل مشهد، الموديل كيختار الديكور، الوضعيات والإحساس. الكود ديالنا كيراقب، كيعاود يسول، ومن بعد جوج محاولات خاسرين كيخدمو القواعد.
 """)
 code("""
+start_ollama()
 STORY = 'stories/hdidan_khobz.txt'
 !python run_cli.py {STORY} --agent-only
 PROJECT = max(os.listdir('outputs'), key=lambda d: os.path.getmtime(f'outputs/{d}/tale.txt'))

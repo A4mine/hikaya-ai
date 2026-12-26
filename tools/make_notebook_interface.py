@@ -47,7 +47,7 @@ for name in ('GEMINI_API_KEY', 'Gemini:', 'Gemini'):          # the names the se
 else:
     print('بلا مفتاح Gemini: Atlas-Chat كيكتب القصة، والأصوات ديال edge-tts')
 if not globals().get('ollama') or ollama.poll() is not None:
-    ollama = subprocess.Popen(['ollama', 'serve'], stdout=open('/content/ollama.log', 'w'), stderr=subprocess.STDOUT)
+    ollama = subprocess.Popen(['ollama', 'serve'], stdout=open('/content/ollama.log', 'w'), stderr=subprocess.STDOUT, start_new_session=True)
     time.sleep(8)
 if 'atlas-chat-9b' not in subprocess.run(['ollama', 'list'], capture_output=True, text=True).stdout:
     !python -c "from agent.llm import install_model; install_model()"
